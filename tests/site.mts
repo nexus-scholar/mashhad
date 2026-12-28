@@ -12,6 +12,8 @@ try {
     await page.goto(new URL('index.html', root).href);
     await page.evaluate(async () => { await document.fonts.ready; });
     assert.equal(await page.locator('html').getAttribute('lang'), 'ar');
+    assert.equal(await page.locator('#portfolio').getAttribute('href'), 'https://mouadh.info/ar/');
+    assert.equal(await page.locator('footer [hreflang="en"]').getAttribute('href'), 'https://mouadh.info/cv/');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     const links = await page.locator('a[href]').evaluateAll(nodes =>
       nodes.map(node => (node as HTMLAnchorElement).href));
@@ -22,9 +24,18 @@ try {
     }
     await page.locator('#language').click();
     await page.locator('html[lang="en"][dir="ltr"]').waitFor();
+    assert.equal(await page.locator('#portfolio').getAttribute('href'), 'https://mouadh.info/');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     await page.locator('#language').click();
     await page.locator('html[lang="ar"][dir="rtl"]').waitFor();
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+  {
+    const { page, errors } = await openPage(browser);
+    await page.goto(new URL('demo/index.html', root).href);
+    await page.getByRole('button', { name: 'Next step' }).click({timeout:5000});
+    assert.equal(await page.locator('#content').textContent(), 'Plot an orbit');
     assert.deepEqual(errors, []);
     await page.close();
   }

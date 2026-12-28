@@ -66,6 +66,8 @@ h3{font-size:23px;margin:20px 0 8px}
 pre{font:clamp(14px,1.19vw,16px)/2 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:24px}
 #status:not(:empty){display:block;padding:0 24px 16px}
 footer{border-top:1px solid var(--line)}
+footer .author{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 22px;padding-top:24px;font-size:16px}
+footer .author a{font-weight:700;text-decoration:underline;text-underline-offset:4px}
 footer .bar{font-size:15px;flex-wrap:wrap;padding-block:22px}
 footer .brand{font-size:26px}
 @media(max-width:1000px){

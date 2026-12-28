@@ -2,6 +2,7 @@ const $ = selector => document.querySelector(selector);
 const english = new URLSearchParams(location.search).get('lang') === 'en';
 const text = (ar, en) => english ? en : ar;
 if (english) {
+  $('#portfolio').href = 'https://mouadh.info/';
   document.documentElement.lang = 'en';
   document.documentElement.dir = 'ltr';
   document.title = 'Mashhad — Interactive scenes for the web';

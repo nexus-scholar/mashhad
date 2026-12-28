@@ -11,3 +11,6 @@ for (const source of ['site', 'examples', 'template/mashhad/player']) {
     filter: (file) => !path.basename(file).startsWith('.') && !file.endsWith('.md'),
   });
 }
+
+// Keep the original example URL and publish a short, shareable demo URL.
+await cp(path.join(output, 'examples/navigation.html'), path.join(output, 'demo/index.html'));
