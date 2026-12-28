@@ -1,6 +1,10 @@
-# The four virtues of Studio
+# The four virtues of Mashhad
 
-Larry Wall, creator of Perl, described three virtues of a programmer: **laziness, impatience and hubris**. Here’s how we apply them to educational software, with a fourth virtue of our own: **empathy**.
+**The framework owns mechanics. The experience owns meaning.**
+
+Mashhad handles time, navigation, checkpoints and input. A scene decides what a step represents, when to allow it and what to show. A product tour and a geometry demonstration can share controls while using entirely different language.
+
+Larry Wall, creator of Perl, described three virtues of a programmer: **laziness, impatience and hubris**. We add a fourth: **empathy**.
 
 ## Laziness · Save everyone work
 
@@ -10,7 +14,7 @@ When the same problem returns, fix it where everyone benefits. If a toolbar keep
 
 ## Impatience · Shorten the path from idea to experiment
 
-Give creators something they can try early. A teacher exploring tangents should be able to move a point along a curve before choosing a visual identity or planning a whole course.
+Give creators something they can try early. Someone exploring tangents should be able to move a point along a curve before choosing a visual identity or planning a whole sequence.
 
 **What is the smallest working example that would help us decide?**
 
@@ -20,9 +24,9 @@ Make work we’re proud to put our names on. Check the mathematics, try the keyb
 
 **Which detail would we want to fix if we watched someone use this tomorrow?**
 
-## Empathy · Understand the creator and the learner
+## Empathy · Understand the creator and the participant
 
-Ask the teacher what students struggle with. Give learners room to predict, make a mistake and try again. Then change the example and see whether they can explain the idea independently.
+Watch someone try the scene without instructions. Can they tell what moves, what changed and how to undo an action? Try again with a keyboard, reduced motion and a narrow screen.
 
 **What might someone misunderstand here, and how could we find out?**
 

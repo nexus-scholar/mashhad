@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.dirname(
-  fileURLToPath(new URL('../studio.mjs', import.meta.url)),
+  fileURLToPath(new URL('../mashhad.mjs', import.meta.url)),
 );
 const SKIP_DIRS = new Set(['.git', 'build', 'node_modules']);
 

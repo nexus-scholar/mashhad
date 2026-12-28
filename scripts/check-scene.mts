@@ -1,11 +1,11 @@
 ﻿/**
- * Browser smoke check for a Studio scene.
+ * Browser smoke check for a Mashhad scene.
  *
  * Usage:
  *   node scripts/check-scene.mts <file> [--require <selector>]... [--click <selector>]...
  *
  * Opens the trusted local file offline in fresh reduced-motion pages at
- * 1280x720, 390x844 and 844x390. Checks mounted Studio controls + reset,
+ * 1280x720, 390x844 and 844x390. Checks mounted Mashhad controls + reset,
  * required selectors, overflow and runtime errors at the initial state and
  * after each ordered click.
  */
@@ -75,7 +75,7 @@ async function collectStateIssues(
         let node: Element | null = el;
         while (node) {
           const style = getComputedStyle(node);
-          if (Number(style.opacity) === 0 && !(allowAutoHide && node.matches('.studio-controls[data-hidden="true"]'))) return false;
+          if (Number(style.opacity) === 0 && !(allowAutoHide && node.matches('.mashhad-controls[data-hidden="true"]'))) return false;
           if (style.display === 'none') return false;
           if (style.visibility === 'hidden' || style.visibility === 'collapse') return false;
           node = node.parentElement;
@@ -97,12 +97,12 @@ async function collectStateIssues(
         return { found: true, ok: false };
       }
 
-      const controls = document.querySelectorAll('.studio-controls[data-mode]');
+      const controls = document.querySelectorAll('.mashhad-controls[data-mode]');
       if (controls.length === 0) {
-        problems.push('mounted Studio controls missing');
+        problems.push('mounted Mashhad controls missing');
       }
 
-      const reset = visibleInViewport('.studio-controls[data-mode] [data-action="reset"]', true);
+      const reset = visibleInViewport('.mashhad-controls[data-mode] [data-action="reset"]', true);
       if (!reset.found) problems.push('reset control missing');
       else if (!reset.ok) problems.push('reset control not visible in viewport');
 

@@ -1,5 +1,5 @@
 /*
- * Studio motion helpers.
+ * Mashhad motion helpers.
  *
  * Dependency-free and deterministic: every helper is a pure function of its
  * arguments, so a scene renders the same frame for the same time in smooth
@@ -8,7 +8,7 @@
  * smoothstep is exported and tested without being forced into the drawing,
  * whose cosine ease already matches the existing visuals.
  *
- * Browser: the module installs window.StudioMotion when it runs as a classic
+ * Browser: the module installs window.MashhadMotion when it runs as a classic
  * script. Node tests: the build appends a CommonJS footer so require/import
  * returns the same helper object.
  */
@@ -22,7 +22,7 @@ export interface MotionHelpers {
 
 declare global {
   interface Window {
-    StudioMotion: MotionHelpers;
+    MashhadMotion: MotionHelpers;
   }
 }
 
@@ -59,16 +59,16 @@ export function smoothstep(t: number): number {
   return x * x * (3 - 2 * x);
 }
 
-export const StudioMotion: MotionHelpers = { clamp, lerp, progress, smoothstep };
+export const MashhadMotion: MotionHelpers = { clamp, lerp, progress, smoothstep };
 
 /**
  * Publish the helpers on a global object. Browsers pass window (via
  * globalThis); the CommonJS build uses the same installation so its footer can
  * export the object it finds on globalThis.
  */
-export function installStudioMotion(target: object = globalThis): MotionHelpers {
-  Object.assign(target, { StudioMotion });
-  return StudioMotion;
+export function installMashhadMotion(target: object = globalThis): MotionHelpers {
+  Object.assign(target, { MashhadMotion });
+  return MashhadMotion;
 }
 
-installStudioMotion();
+installMashhadMotion();

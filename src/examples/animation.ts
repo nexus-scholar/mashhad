@@ -9,7 +9,7 @@
 import type { AnimationScene, Player } from '../player';
 import { queryRequired } from './dom';
 import type { MotionHelpers } from './motion';
-import { mountPlayer, publishPlayer } from './studio';
+import { mountPlayer, publishPlayer } from './mashhad';
 
 const DURATION_SECONDS = 12;
 const PHASE_SECONDS = 3;
@@ -223,7 +223,7 @@ export function drawAnimationFrame(
 
 export function createAnimationScene(stage: HTMLElement, canvas: HTMLCanvasElement): AnimationScene {
   const context = context2d(canvas);
-  const motion: MotionHelpers = window.StudioMotion;
+  const motion: MotionHelpers = window.MashhadMotion;
   let viewport: Viewport = { width: 0, height: 0 };
 
   function applySize(width: number, height: number): void {

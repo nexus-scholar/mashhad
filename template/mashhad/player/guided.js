@@ -1,5 +1,5 @@
 "use strict";
-var StudioGuided = (() => {
+var MashhadGuided = (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
   var __getOwnPropNames = Object.getOwnPropertyNames;
@@ -107,30 +107,30 @@ var StudioGuided = (() => {
     return isFiniteNumber(value) && Math.floor(value) === value;
   }
   function isPacing(value) {
-    return value === "selfPaced" || value === "presenterLed";
+    return value === "selfPaced" || value === "manual";
   }
   function isCheckpointKind(value) {
     return value === "pause" || value === "response" || value === "interaction";
   }
   function validateCheckpoint(value, index, duration) {
     if (!isObject(value)) {
-      throw new TypeError(`StudioGuided.create: checkpoint ${index} must be an object`);
+      throw new TypeError(`MashhadGuided.create: checkpoint ${index} must be an object`);
     }
     const at = value.at;
     if (!isFiniteNumber(at) || at < 0 || at > duration) {
-      throw new TypeError(`StudioGuided.create: checkpoint ${index} needs a finite at between 0 and duration`);
+      throw new TypeError(`MashhadGuided.create: checkpoint ${index} needs a finite at between 0 and duration`);
     }
     const kind = value.kind;
     if (!isCheckpointKind(kind)) {
-      throw new TypeError(`StudioGuided.create: checkpoint ${index} has an unsupported kind`);
+      throw new TypeError(`MashhadGuided.create: checkpoint ${index} has an unsupported kind`);
     }
     const prompt = value.prompt;
     if (typeof prompt !== "string") {
-      throw new TypeError(`StudioGuided.create: checkpoint ${index} needs a plain-text prompt`);
+      throw new TypeError(`MashhadGuided.create: checkpoint ${index} needs a plain-text prompt`);
     }
     const required = value.required;
     if (required !== void 0 && typeof required !== "boolean") {
-      throw new TypeError(`StudioGuided.create: checkpoint ${index} required must be a boolean`);
+      throw new TypeError(`MashhadGuided.create: checkpoint ${index} required must be a boolean`);
     }
     const explain = typeof value.explain === "string" ? value.explain : void 0;
     const resetsSimulation = typeof value.resetsSimulation === "boolean" ? value.resetsSimulation : void 0;
@@ -144,19 +144,19 @@ var StudioGuided = (() => {
     if (kind === "response") {
       const rawOptions = value.options;
       if (!Array.isArray(rawOptions) || rawOptions.length < 2) {
-        throw new TypeError(`StudioGuided.create: response ${index} needs at least two options`);
+        throw new TypeError(`MashhadGuided.create: response ${index} needs at least two options`);
       }
       const entries = rawOptions;
       const options = [];
       for (const option of entries) {
         if (typeof option !== "string") {
-          throw new TypeError(`StudioGuided.create: response ${index} options must be text`);
+          throw new TypeError(`MashhadGuided.create: response ${index} options must be text`);
         }
         options.push(option);
       }
       const expectedIndex = value.expectedIndex;
       if (!isInteger(expectedIndex) || expectedIndex < 0 || expectedIndex >= options.length) {
-        throw new TypeError(`StudioGuided.create: response ${index} needs a valid expectedIndex`);
+        throw new TypeError(`MashhadGuided.create: response ${index} needs a valid expectedIndex`);
       }
       return { ...shared, kind: "response", options, expectedIndex };
     }
@@ -165,20 +165,20 @@ var StudioGuided = (() => {
   }
   function validateExperience(config, duration) {
     if (!isObject(config)) {
-      throw new TypeError("StudioGuided.create: config must be an object");
+      throw new TypeError("MashhadGuided.create: config must be an object");
     }
     if (!isFiniteNumber(duration) || duration <= 0) {
-      throw new TypeError("StudioGuided.create: duration must be a positive finite number");
+      throw new TypeError("MashhadGuided.create: duration must be a positive finite number");
     }
     const rawPacing = config.pacing;
     const pacing = rawPacing === void 0 || rawPacing === null ? "selfPaced" : rawPacing;
     if (!isPacing(pacing)) {
-      throw new TypeError(`StudioGuided.create: unsupported pacing "${String(pacing)}"`);
+      throw new TypeError(`MashhadGuided.create: unsupported pacing "${String(pacing)}"`);
     }
     const rawCheckpoints = config.checkpoints;
     const input = rawCheckpoints === void 0 || rawCheckpoints === null ? [] : rawCheckpoints;
     if (!Array.isArray(input)) {
-      throw new TypeError("StudioGuided.create: checkpoints must be an array");
+      throw new TypeError("MashhadGuided.create: checkpoints must be an array");
     }
     const entries = input;
     return {
@@ -221,7 +221,7 @@ var StudioGuided = (() => {
     }
     function canContinue() {
       if (active === null) return false;
-      if (pacing === "presenterLed") return true;
+      if (pacing === "manual") return true;
       const spec = specs[active];
       if (spec.kind === "pause") return true;
       if (!spec.required) return true;
@@ -341,7 +341,7 @@ var StudioGuided = (() => {
       if (state.correct) state.status = "resolved";
     }
     function reveal() {
-      if (active === null || pacing !== "presenterLed") return;
+      if (active === null || pacing !== "manual") return;
       const spec = specs[active];
       const state = states[active];
       if (spec.kind !== "response") return;
@@ -410,8 +410,8 @@ var StudioGuided = (() => {
   }
   var namespace = { create };
   if (typeof window !== "undefined" && typeof window.document === "object") {
-    window.StudioGuided = namespace;
+    window.MashhadGuided = namespace;
   }
   return __toCommonJS(index_exports);
 })();
-if (typeof module === "object" && module && module.exports) module.exports = StudioGuided;
+if (typeof module === "object" && module && module.exports) module.exports = MashhadGuided;

@@ -1,8 +1,8 @@
 // Independent oracle for generated workspaces, written out by hand.
-// Do not import these lists from studio.mjs: the tests must be able to notice
+// Do not import these lists from mashhad.mjs: the tests must be able to notice
 // when the generator's manifest changes unexpectedly.
 //
-export const VERSION = '0.5.0';
+export const VERSION = '0.6.0';
 export const GUIDED_VERSION = '0.3.0';
 export const LEGACY_VERSION = '0.2.0';
 
@@ -35,21 +35,44 @@ export const GUIDED_SNAPSHOT_FILES: readonly string[] = [
   ...GUIDED_FILES,
 ];
 
-export const TEMPLATE_FILES: readonly string[] = [
+const STUDIO_FILES: readonly string[] = [
   ...GUIDED_SNAPSHOT_FILES,
   'studio/player/README.md',
   'studio/examples/interactive.html',
   'studio/examples/animation.html',
   'studio/examples/guided.html',
 ];
+
+export const TEMPLATE_FILES: readonly string[] = [
+  'mashhad/player/player.css',
+  'mashhad/player/player.js',
+  'AGENTS.md',
+  'PROJECT.md',
+  'README.md',
+  'docs/STATE.md',
+  '.gitignore',
+  '.opencode/agents/scene-designer.md',
+  '.opencode/skills/asset-builder/SKILL.md',
+  '.opencode/skills/scene-publisher/SKILL.md',
+  '.opencode/skills/project-setup/SKILL.md',
+  '.opencode/skills/story-planner/SKILL.md',
+  'mashhad/player/guided.js',
+  'mashhad/player/guided-panel.js',
+  'mashhad/player/guided.css',
+  'mashhad/player/README.md',
+  'mashhad/examples/interactive.html',
+  'mashhad/examples/animation.html',
+  'mashhad/examples/guided.html',
+];
 export const PROJECT_FILES: readonly string[] = [
   ...TEMPLATE_FILES,
-  'studio/version.json',
+  'mashhad/version.json',
 ];
 
 // Every manifest version doctor must keep accepting, newest first.
 export const SNAPSHOTS: ReadonlyMap<string, readonly string[]> = new Map([
   [VERSION, TEMPLATE_FILES],
+  ['0.5.0', STUDIO_FILES],
   ['0.4.0', GUIDED_SNAPSHOT_FILES],
   [GUIDED_VERSION, GUIDED_SNAPSHOT_FILES],
   [LEGACY_VERSION, LEGACY_FILES],

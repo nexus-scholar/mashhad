@@ -62,7 +62,7 @@ export function createExperience(config: unknown, duration: number): GuidedEngin
 
   function canContinue(): boolean {
     if (active === null) return false;
-    if (pacing === 'presenterLed') return true;
+    if (pacing === 'manual') return true;
     const spec = specs[active];
     if (spec.kind === 'pause') return true;
     if (!spec.required) return true;
@@ -210,7 +210,7 @@ export function createExperience(config: unknown, duration: number): GuidedEngin
   }
 
   function reveal(): void {
-    if (active === null || pacing !== 'presenterLed') return;
+    if (active === null || pacing !== 'manual') return;
     const spec = specs[active];
     const state = states[active];
     if (spec.kind !== 'response') return;

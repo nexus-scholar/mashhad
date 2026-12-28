@@ -1,4 +1,4 @@
-# Studio guides
+# Mashhad guides
 
 Imagine a triangle on a screen. Its base stays fixed while the top vertex rises. You want someone to **watch** the shape change, **predict** what doubling its height will do, then **move** the vertex themselves.
 
@@ -18,13 +18,13 @@ This guide follows that one example from a blank folder to a guided experience. 
 
 ## From idea to experience
 
-Studio has two jobs. The **generator** creates an independent workspace. The **browser player** inside that workspace presents what you build. You can use the included OpenCode skills for planning, illustration and review, or work directly in HTML and JavaScript.
+Mashhad has two jobs. The **generator** creates an independent workspace. The **browser player** inside that workspace presents what you build. You can use the included OpenCode skills for planning, illustration and review, or work directly in HTML and JavaScript.
 
 ```mermaid
 flowchart TD
     Idea["Creator: what should someone discover?"] --> Plan["Plan a scene"]
     Plan --> Brief["Project brief"]
-    CLI["Studio CLI"] --> Workspace["Independent workspace"]
+    CLI["Mashhad CLI"] --> Workspace["Independent workspace"]
     Workspace --> Skills["Optional creative skills"]
     Skills -.-> Plan
     Brief --> Scene["Scene: drawing, data and gestures"]
@@ -42,7 +42,7 @@ Each `create` command copies a versioned set of files. The copy belongs to the n
 
 ```mermaid
 flowchart TD
-    Template["Studio 0.5 template"] --> A["Geometry workspace"]
+    Template["Mashhad 0.6 template"] --> A["Geometry workspace"]
     Template --> B["Museum workspace"]
     Template --> C["Product workspace"]
     A --> A1["Local player + triangle scene"]
@@ -63,7 +63,7 @@ geometry/
 ├── .opencode/
 │   ├── skills/             Setup, planning, asset creation and review
 │   └── agents/             Optional editorial reviewer
-├── studio/
+├── mashhad/
 │   ├── player/
 │   │   ├── player.js       Browser controls and playback
 │   │   ├── player.css      Control layout and appearance
@@ -75,9 +75,9 @@ geometry/
 └── content/                Your HTML, scripts and scenes
 ```
 
-## Inside the Studio repository
+## Inside the Mashhad repository
 
-These guides describe a generated workspace. The Studio checkout also contains the TypeScript sources, the build pipeline and the test suite:
+These guides describe a generated workspace. The Mashhad checkout also contains the TypeScript sources, the build pipeline and the test suite:
 
 ```text
 src/            strict TypeScript sources
@@ -85,10 +85,10 @@ scripts/        build.mts: esbuild targets for the portable outputs
 tests/          Node .mts tests, browser checks and portability checks
 template/       files copied into a new workspace
 examples/       demo pages; their scripts are generated from src/examples
-studio.mjs      checked-in CLI bundle
+mashhad.mjs      checked-in CLI bundle
 ```
 
-`src/` is the source of truth. `studio.mjs`, `template/studio/player/*.js` and `examples/*.js` are checked-in outputs so a plain checkout works offline. Edit the TypeScript, then run `npm run build`; `npm run build:check` catches stale outputs. See [Development](../README.md#development) for the commands.
+`src/` is the source of truth. `mashhad.mjs`, `template/mashhad/player/*.js` and `examples/*.js` are checked-in outputs so a plain checkout works offline. Edit the TypeScript, then run `npm run build`; `npm run build:check` catches stale outputs. See [Development](../README.md#development) for the commands.
 
 If you want to change the triangle's color, edit the scene. If you want every new project to receive a player improvement, change the TypeScript source under `src/`, rebuild the portable player, and test a newly generated workspace. Keeping that distinction clear makes it easier to reproduce a published experience later.
 

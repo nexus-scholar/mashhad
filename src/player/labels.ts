@@ -9,7 +9,9 @@ export const DEFAULT_LABELS = {
   motionAuto: 'Auto',
   motionSmooth: 'Smooth',
   motionReduced: 'Reduced',
-  controls: 'Player controls'
+  controls: 'Player controls',
+  previous: 'Previous',
+  next: 'Next'
 } as const;
 
 export type LabelKey = keyof typeof DEFAULT_LABELS;

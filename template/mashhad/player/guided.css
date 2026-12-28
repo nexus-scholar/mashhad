@@ -1,5 +1,5 @@
 /*
- * Studio guided checkpoint panel styles.
+ * Mashhad guided checkpoint panel styles.
  * Loaded alongside guided-panel.js. The panel is anchored above the transport
  * bar inside the caller's positioned root, stays compact and scrolls itself so
  * the scene remains visible. Logical properties mirror RTL layouts correctly.

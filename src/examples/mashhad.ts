@@ -11,16 +11,16 @@ import type {
   Player,
   PlayerOptions,
   Scene,
-  StudioNamespace,
+  MashhadNamespace,
 } from '../player';
 
 // Loaded by the page before the example bundle: <script src=".../player.js">.
-declare const Studio: StudioNamespace | undefined;
+declare const Mashhad: MashhadNamespace | undefined;
 
-function studioMount(): NonNullable<StudioNamespace['mount']> {
-  const mount = Studio?.mount;
+function mashhadMount(): NonNullable<MashhadNamespace['mount']> {
+  const mount = Mashhad?.mount;
   if (typeof mount !== 'function') {
-    throw new Error('The Studio player script must load before this example');
+    throw new Error('The Mashhad player script must load before this example');
   }
   return mount;
 }
@@ -30,7 +30,7 @@ export function mountPlayer(
   scene: Scene,
   options?: PlayerOptions | null,
 ): Player {
-  return studioMount()(root, scene, options);
+  return mashhadMount()(root, scene, options);
 }
 
 export function isGuidedPlayer(player: Player): player is GuidedPlayer {

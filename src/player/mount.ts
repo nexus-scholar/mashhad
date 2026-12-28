@@ -29,15 +29,15 @@ function isMotionMode(value: unknown): value is MotionMode {
  */
 export function mount(root: HTMLElement, scene: Scene, options?: PlayerOptions | null): Player {
   if (!root || typeof root !== 'object' || typeof root.appendChild !== 'function') {
-    throw new TypeError('Studio.mount: root must be a DOM element');
+    throw new TypeError('Mashhad.mount: root must be a DOM element');
   }
   if (!scene || (typeof scene !== 'object' && typeof scene !== 'function')) {
-    throw new TypeError('Studio.mount: scene is required');
+    throw new TypeError('Mashhad.mount: scene is required');
   }
 
   let opts: PlayerOptions;
   if (options === undefined || options === null) opts = {};
-  else if (typeof options !== 'object') throw new TypeError('Studio.mount: options must be an object');
+  else if (typeof options !== 'object') throw new TypeError('Mashhad.mount: options must be an object');
   else opts = options;
 
   const requestedMode = opts.mode;
@@ -48,14 +48,20 @@ export function mount(root: HTMLElement, scene: Scene, options?: PlayerOptions |
     mode = requestedMode;
   }
   if (mode !== 'interactive' && mode !== 'animation') {
-    throw new RangeError('Studio.mount: unsupported mode "' + String(mode) + '"');
+    throw new RangeError('Mashhad.mount: unsupported mode "' + String(mode) + '"');
+  }
+  if (opts.navigation != null && (mode !== 'interactive' ||
+      typeof opts.navigation.getState !== 'function' ||
+      typeof opts.navigation.previous !== 'function' ||
+      typeof opts.navigation.next !== 'function')) {
+    throw new TypeError('Mashhad.mount: navigation requires interactive mode and getState, previous and next functions');
   }
   if (mode === 'animation') {
     if (typeof scene.draw !== 'function') {
-      throw new TypeError('Studio.mount: animation scenes must provide draw(seconds, state)');
+      throw new TypeError('Mashhad.mount: animation scenes must provide draw(seconds, state)');
     }
     if (!(sceneDuration(scene) > 0)) {
-      throw new TypeError('Studio.mount: animation scenes must provide a positive finite duration (seconds)');
+      throw new TypeError('Mashhad.mount: animation scenes must provide a positive finite duration (seconds)');
     }
   }
 
@@ -70,11 +76,11 @@ export function mount(root: HTMLElement, scene: Scene, options?: PlayerOptions |
   let guidedEngine: GuidedEngine | null = null;
   if (opts.guided !== undefined && opts.guided !== null) {
     if (mode !== 'animation') {
-      throw new TypeError('Studio.mount: guided experiences require animation mode');
+      throw new TypeError('Mashhad.mount: guided experiences require animation mode');
     }
-    const guidedNamespace = scope.StudioGuided;
+    const guidedNamespace = scope.MashhadGuided;
     if (!guidedNamespace || typeof guidedNamespace.create !== 'function') {
-      throw new TypeError('Studio.mount: guided experiences require StudioGuided (load guided.js first)');
+      throw new TypeError('Mashhad.mount: guided experiences require MashhadGuided (load guided.js first)');
     }
     guidedEngine = guidedNamespace.create(opts.guided, sceneDuration(scene));
   }
@@ -136,7 +142,7 @@ export function mount(root: HTMLElement, scene: Scene, options?: PlayerOptions |
     // once it closes (sync draws after cleanup).
     if (guidedBridge && guidedBridge.hasInteraction()) return;
     if (typeof scene.draw !== 'function') {
-      throw new TypeError('Studio.mount: animation scenes must provide draw(seconds, state)');
+      throw new TypeError('Mashhad.mount: animation scenes must provide draw(seconds, state)');
     }
     scene.draw(currentTime, { reducedMotion: effectiveReducedMotion() });
   }
@@ -334,6 +340,7 @@ export function mount(root: HTMLElement, scene: Scene, options?: PlayerOptions |
     root,
     labels,
     mode,
+    navigation: opts.navigation,
     actions,
     canAutoHide: () => playing && mode === 'animation' &&
       (!guidedBridge || guidedBridge.activeIndex() === null)
@@ -372,13 +379,14 @@ export function mount(root: HTMLElement, scene: Scene, options?: PlayerOptions |
     playing: () => playing,
     guided: () => guidedBridge
   });
+  if (opts.navigation) api.updateNavigation = () => { if (!destroyed) updateUI(); };
 
   root.appendChild(controls.nav);
   // The panel mounts after the transport exists so it can place itself
   // before it in DOM order. It is optional: the engine still works without
   // the UI, and 0.2 projects never load either script.
   if (guidedBridge) {
-    guidedBridge.mountPanel(root, controls.nav, labels, scope.StudioGuidedPanel);
+    guidedBridge.mountPanel(root, controls.nav, labels, scope.MashhadGuidedPanel);
   }
 
   registerInstance(root, api);
@@ -392,6 +400,12 @@ export function mount(root: HTMLElement, scene: Scene, options?: PlayerOptions |
     toggleFullscreen,
     cycleMotion,
     showControls,
+    previous: opts.navigation ? () => {
+      if (opts.navigation?.getState().canPrevious) opts.navigation.previous();
+    } : undefined,
+    next: opts.navigation ? () => {
+      if (opts.navigation?.getState().canNext) opts.navigation.next();
+    } : undefined,
     isInteractionActive: () => Boolean(guidedBridge && guidedBridge.hasInteraction())
   });
 

@@ -201,16 +201,16 @@
     function createButton(action, label, icon) {
       const button = doc.createElement("button");
       button.type = "button";
-      button.className = "studio-button";
+      button.className = "mashhad-button";
       button.setAttribute("data-action", action);
       button.setAttribute("aria-label", label);
       button.title = label;
       const iconEl = doc.createElement("span");
-      iconEl.className = "studio-icon";
+      iconEl.className = "mashhad-icon";
       iconEl.setAttribute("aria-hidden", "true");
       iconEl.textContent = icon;
       const textEl = doc.createElement("span");
-      textEl.className = "studio-sr-only";
+      textEl.className = "mashhad-sr-only";
       textEl.textContent = label;
       button.appendChild(iconEl);
       button.appendChild(textEl);
@@ -227,7 +227,7 @@
       return labels.motionAuto;
     }
     const nav = doc.createElement("nav");
-    nav.className = "studio-controls";
+    nav.className = "mashhad-controls";
     nav.setAttribute("data-hidden", "false");
     nav.setAttribute("aria-label", labels.controls);
     nav.setAttribute("data-mode", mode);
@@ -238,12 +238,21 @@
     let motionParts = null;
     const resetParts = createButton("reset", labels.reset, "↺");
     const fullscreenParts = createButton("fullscreen", labels.fullscreen, "⤢");
+    const previousParts = env.navigation ? createButton("previous", labels.previous, "←") : null;
+    const nextParts = env.navigation ? createButton("next", labels.next, "→") : null;
+    const progress = env.navigation ? doc.createElement("span") : null;
+    if (progress) {
+      nav.setAttribute("data-navigation", "true");
+      progress.className = "mashhad-progress";
+      progress.setAttribute("aria-live", "polite");
+      progress.setAttribute("aria-atomic", "true");
+    }
     if (mode === "animation") {
       playParts = createButton("play", labels.play, "▶");
       playParts.button.setAttribute("aria-pressed", "false");
       seekInput = doc.createElement("input");
       seekInput.type = "range";
-      seekInput.className = "studio-seek";
+      seekInput.className = "mashhad-seek";
       seekInput.setAttribute("data-action", "seek");
       seekInput.min = "0";
       seekInput.max = "0";
@@ -251,7 +260,7 @@
       seekInput.value = "0";
       seekInput.setAttribute("aria-label", labels.seek);
       timeEl = doc.createElement("span");
-      timeEl.className = "studio-time";
+      timeEl.className = "mashhad-time";
       timeEl.textContent = formatTime(0) + " / " + formatTime(0);
       motionParts = createButton("motion", labels.motion + ": " + motionModeLabel("auto"), "◐");
       motionParts.button.setAttribute("data-motion", "auto");
@@ -260,10 +269,24 @@
     if (seekInput) nav.appendChild(seekInput);
     if (timeEl) nav.appendChild(timeEl);
     if (motionParts) nav.appendChild(motionParts.button);
+    if (previousParts) nav.appendChild(previousParts.button);
+    if (progress) nav.appendChild(progress);
+    if (nextParts) nav.appendChild(nextParts.button);
     nav.appendChild(resetParts.button);
     nav.appendChild(fullscreenParts.button);
     function update(view) {
       if (destroyed) return;
+      if (env.navigation && previousParts && nextParts && progress) {
+        const state = env.navigation.getState();
+        setButtonLabel(previousParts, state.previousLabel ?? labels.previous);
+        setButtonLabel(nextParts, state.nextLabel ?? labels.next);
+        for (const [parts, disabled] of [[previousParts, !state.canPrevious], [nextParts, !state.canNext]]) {
+          if (disabled && doc.activeElement === parts.button) root.focus({ preventScroll: true });
+          parts.button.disabled = disabled;
+        }
+        progress.textContent = `${state.current} / ${state.total}`;
+        progress.setAttribute("aria-label", state.progressLabel ?? progress.textContent);
+      }
       if (playParts) {
         const playLabel = view.playing ? labels.pause : labels.play;
         setButtonLabel(playParts, playLabel);
@@ -326,6 +349,8 @@
       else if (action === "reset") actions.reset();
       else if (action === "fullscreen") actions.toggleFullscreen();
       else if (action === "motion") actions.cycleMotion();
+      else if (action === "previous" && env.navigation && previousParts && !previousParts.button.disabled) env.navigation.previous();
+      else if (action === "next" && env.navigation && nextParts && !nextParts.button.disabled) env.navigation.next();
     }
     function onSeek() {
       if (destroyed || !seekInput) return;
@@ -391,7 +416,7 @@
   function resolveDocument(root) {
     const doc = root.ownerDocument || scope.document;
     if (!doc || typeof doc.createElement !== "function") {
-      throw new TypeError("Studio.mount: root must belong to a document");
+      throw new TypeError("Mashhad.mount: root must belong to a document");
     }
     return doc;
   }
@@ -728,6 +753,16 @@
           return;
         }
       } else {
+        if (keyValue === "ArrowLeft" && handlers.previous) {
+          event.preventDefault();
+          handlers.previous();
+          return;
+        }
+        if (keyValue === "ArrowRight" && handlers.next) {
+          event.preventDefault();
+          handlers.next();
+          return;
+        }
         if (lower === "r") {
           handlers.reset();
           return;
@@ -819,7 +854,9 @@
     motionAuto: "Auto",
     motionSmooth: "Smooth",
     motionReduced: "Reduced",
-    controls: "Player controls"
+    controls: "Player controls",
+    previous: "Previous",
+    next: "Next"
   };
   function resolveLabels(overrides) {
     const labels = {};
@@ -845,14 +882,14 @@
   }
   function mount(root, scene, options) {
     if (!root || typeof root !== "object" || typeof root.appendChild !== "function") {
-      throw new TypeError("Studio.mount: root must be a DOM element");
+      throw new TypeError("Mashhad.mount: root must be a DOM element");
     }
     if (!scene || typeof scene !== "object" && typeof scene !== "function") {
-      throw new TypeError("Studio.mount: scene is required");
+      throw new TypeError("Mashhad.mount: scene is required");
     }
     let opts;
     if (options === void 0 || options === null) opts = {};
-    else if (typeof options !== "object") throw new TypeError("Studio.mount: options must be an object");
+    else if (typeof options !== "object") throw new TypeError("Mashhad.mount: options must be an object");
     else opts = options;
     const requestedMode = opts.mode;
     let mode;
@@ -862,14 +899,17 @@
       mode = requestedMode;
     }
     if (mode !== "interactive" && mode !== "animation") {
-      throw new RangeError('Studio.mount: unsupported mode "' + String(mode) + '"');
+      throw new RangeError('Mashhad.mount: unsupported mode "' + String(mode) + '"');
+    }
+    if (opts.navigation != null && (mode !== "interactive" || typeof opts.navigation.getState !== "function" || typeof opts.navigation.previous !== "function" || typeof opts.navigation.next !== "function")) {
+      throw new TypeError("Mashhad.mount: navigation requires interactive mode and getState, previous and next functions");
     }
     if (mode === "animation") {
       if (typeof scene.draw !== "function") {
-        throw new TypeError("Studio.mount: animation scenes must provide draw(seconds, state)");
+        throw new TypeError("Mashhad.mount: animation scenes must provide draw(seconds, state)");
       }
       if (!(sceneDuration(scene) > 0)) {
-        throw new TypeError("Studio.mount: animation scenes must provide a positive finite duration (seconds)");
+        throw new TypeError("Mashhad.mount: animation scenes must provide a positive finite duration (seconds)");
       }
     }
     const doc = resolveDocument(root);
@@ -877,11 +917,11 @@
     let guidedEngine = null;
     if (opts.guided !== void 0 && opts.guided !== null) {
       if (mode !== "animation") {
-        throw new TypeError("Studio.mount: guided experiences require animation mode");
+        throw new TypeError("Mashhad.mount: guided experiences require animation mode");
       }
-      const guidedNamespace = scope.StudioGuided;
+      const guidedNamespace = scope.MashhadGuided;
       if (!guidedNamespace || typeof guidedNamespace.create !== "function") {
-        throw new TypeError("Studio.mount: guided experiences require StudioGuided (load guided.js first)");
+        throw new TypeError("Mashhad.mount: guided experiences require MashhadGuided (load guided.js first)");
       }
       guidedEngine = guidedNamespace.create(opts.guided, sceneDuration(scene));
     }
@@ -932,7 +972,7 @@
       if (destroyed || mode !== "animation") return;
       if (guidedBridge && guidedBridge.hasInteraction()) return;
       if (typeof scene.draw !== "function") {
-        throw new TypeError("Studio.mount: animation scenes must provide draw(seconds, state)");
+        throw new TypeError("Mashhad.mount: animation scenes must provide draw(seconds, state)");
       }
       scene.draw(currentTime, { reducedMotion: effectiveReducedMotion() });
     }
@@ -1103,6 +1143,7 @@
       root,
       labels,
       mode,
+      navigation: opts.navigation,
       actions,
       canAutoHide: () => playing && mode === "animation" && (!guidedBridge || guidedBridge.activeIndex() === null)
     });
@@ -1138,9 +1179,12 @@
       playing: () => playing,
       guided: () => guidedBridge
     });
+    if (opts.navigation) api.updateNavigation = () => {
+      if (!destroyed) updateUI();
+    };
     root.appendChild(controls.nav);
     if (guidedBridge) {
-      guidedBridge.mountPanel(root, controls.nav, labels, scope.StudioGuidedPanel);
+      guidedBridge.mountPanel(root, controls.nav, labels, scope.MashhadGuidedPanel);
     }
     registerInstance(root, api);
     stopKeyboard = bindKeyboard(root, controls.nav, controls.seekInput, mode, {
@@ -1152,6 +1196,12 @@
       toggleFullscreen: toggleFullscreen2,
       cycleMotion,
       showControls,
+      previous: opts.navigation ? () => {
+        if (opts.navigation?.getState().canPrevious) opts.navigation.previous();
+      } : void 0,
+      next: opts.navigation ? () => {
+        if (opts.navigation?.getState().canNext) opts.navigation.next();
+      } : void 0,
       isInteractionActive: () => Boolean(guidedBridge && guidedBridge.hasInteraction())
     });
     updateUI();
@@ -1194,9 +1244,9 @@
   }
 
   // src/player/index.ts
-  var previous = scope.Studio && typeof scope.Studio === "object" ? scope.Studio : {};
-  var studio = {};
-  for (const key of Object.keys(previous)) studio[key] = previous[key];
-  studio.mount = mount;
-  scope.Studio = studio;
+  var previous = scope.Mashhad && typeof scope.Mashhad === "object" ? scope.Mashhad : {};
+  var mashhad = {};
+  for (const key of Object.keys(previous)) mashhad[key] = previous[key];
+  mashhad.mount = mount;
+  scope.Mashhad = mashhad;
 })();

@@ -142,7 +142,7 @@ test('checkpoint snapshots are defensive copies', () => {
 });
 
 test('checkpoint snapshots expose only documented fields as defensive copies', () => {
-  const metadata = { source: 'lesson-1' };
+  const metadata = { source: 'scene-1' };
   const engine = create({ checkpoints: [pause(2, { metadata, explain: 'because' })] }, DURATION);
   const snapshot = engine.checkpoints[0];
   assert.equal(snapshot.explain, 'because');
@@ -212,7 +212,7 @@ test('tied checkpoints open one at a time in author order', () => {
   assert.deepEqual(seen, [1, 0, 2]);
 });
 
-test('forward seek is gated in selfPaced and unrestricted in presenterLed', () => {
+test('forward seek is gated in selfPaced and unrestricted in manual', () => {
   const gated = make([response(4)]);
   gated.seek(6);
   assert.equal(gated.time, 4);
@@ -224,12 +224,12 @@ test('forward seek is gated in selfPaced and unrestricted in presenterLed', () =
   assert.equal(gated.time, 4);
   assert.equal(gated.active, 0);
 
-  gated.setPacing('presenterLed');
+  gated.setPacing('manual');
   gated.seek(8);
   assert.equal(gated.time, 8);
   assert.equal(gated.active, null);
 
-  const unrestricted = make([response(4)], { pacing: 'presenterLed' });
+  const unrestricted = make([response(4)], { pacing: 'manual' });
   unrestricted.seek(6);
   assert.equal(unrestricted.time, 6);
   assert.equal(unrestricted.active, null);
@@ -281,7 +281,7 @@ test('a resolved checkpoint stays closed after rewinding', () => {
 });
 
 test('backward seek to an exact checkpoint honors it on play', () => {
-  const engine = make([pause(4)], { pacing: 'presenterLed' });
+  const engine = make([pause(4)], { pacing: 'manual' });
   engine.seek(6);
   assert.equal(engine.time, 6);
   assert.equal(engine.active, null);
@@ -424,7 +424,7 @@ test('invalid submissions are ignored', () => {
 });
 
 test('presenter reveal resolves without fabricating a response', () => {
-  const engine = make([response(2)], { pacing: 'presenterLed' });
+  const engine = make([response(2)], { pacing: 'manual' });
   engine.play();
   engine.tick(5);
   assert.equal(engine.canContinue, true);
@@ -453,7 +453,7 @@ test('presenter reveal resolves without fabricating a response', () => {
 });
 
 test('reveal keeps a real wrong response and attempt count', () => {
-  const engine = make([response(2)], { pacing: 'presenterLed' });
+  const engine = make([response(2)], { pacing: 'manual' });
   engine.play();
   engine.tick(5);
   engine.submit(0);
@@ -495,9 +495,9 @@ test('pacing switches pause in place and preserve responses', () => {
   engine.tick(5);
   engine.submit(0);
 
-  engine.setPacing('presenterLed');
+  engine.setPacing('manual');
   assert.equal(engine.playing, false);
-  assert.equal(engine.pacing, 'presenterLed');
+  assert.equal(engine.pacing, 'manual');
   assert.equal(engine.active, 0);
   assert.equal(engine.canContinue, true);
   assert.equal(engine.checkpoints[0].response, 0);
@@ -509,7 +509,7 @@ test('pacing switches pause in place and preserve responses', () => {
   engine.setPacing('bogus');
   assert.equal(engine.pacing, 'selfPaced');
 
-  engine.setPacing('presenterLed');
+  engine.setPacing('manual');
   engine.reveal();
   assert.equal(engine.checkpoints[0].status, 'resolved');
   assert.equal(engine.checkpoints[0].revealed, true);
@@ -521,7 +521,7 @@ test('pacing switches pause in place and preserve responses', () => {
 });
 
 test('pause checkpoints can always be acknowledged', () => {
-  for (const pacing of ['selfPaced', 'presenterLed']) {
+  for (const pacing of ['selfPaced', 'manual']) {
     const engine = make([pause(2)], { pacing });
     engine.play();
     engine.tick(5);
@@ -606,7 +606,7 @@ test('replay preserves completed checkpoints and play at the end restarts', () =
 
 test('reset closes the panel, clears progress and pauses at zero', () => {
   const engine = make([response(2)]);
-  engine.setPacing('presenterLed');
+  engine.setPacing('manual');
   engine.play();
   engine.tick(5);
   engine.submit(0);
@@ -623,7 +623,7 @@ test('reset closes the panel, clears progress and pauses at zero', () => {
   assert.equal(engine.checkpoints[0].attempts, 0);
   assert.equal(engine.checkpoints[0].revealed, false);
   // Pacing is a host setting, not progress.
-  assert.equal(engine.pacing, 'presenterLed');
+  assert.equal(engine.pacing, 'manual');
 
   engine.setPacing('selfPaced');
   engine.play();
@@ -631,16 +631,16 @@ test('reset closes the panel, clears progress and pauses at zero', () => {
   assert.equal(engine.active, 0);
 });
 
-test('the classic script publishes window.StudioGuided', () => {
+test('the classic script publishes window.MashhadGuided', () => {
   const source = readFileSync(
-    new URL('../template/studio/player/guided.js', import.meta.url),
+    new URL('../template/mashhad/player/guided.js', import.meta.url),
     'utf8',
   );
-  const classicWindow: { document: Record<string, never>; StudioGuided?: GuidedModule } = {
+  const classicWindow: { document: Record<string, never>; MashhadGuided?: GuidedModule } = {
     document: {},
   };
   vm.runInContext(source, vm.createContext({ window: classicWindow }));
-  const published = classicWindow.StudioGuided;
+  const published = classicWindow.MashhadGuided;
   assert.ok(published);
   assert.equal(typeof published.create, 'function');
   const engine: unknown = published.create({ checkpoints: [pause(1)] }, DURATION);

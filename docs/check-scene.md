@@ -1,11 +1,11 @@
 # Check a local scene
 
-Use this when a preview opens on desktop and you want to catch a missing player, a diagram disappearing on a phone, or a panel pushing controls below the fold. `studio.mjs doctor` checks workspace files. This tool opens an actual HTML scene.
+Use this when a preview opens on desktop and you want to catch a missing player, a diagram disappearing on a phone, or a panel pushing controls below the fold. `mashhad.mjs doctor` checks workspace files. This tool opens an actual HTML scene.
 
-From a Studio development checkout with Node 24, `npm ci` dependencies and Chrome installed, try:
+From a Mashhad development checkout with Node 24, `npm ci` dependencies and Chrome installed, try:
 
 ```sh
-npm run --silent check:scene -- template/studio/examples/interactive.html --require "#status-value" --click "[data-choice=Build]" --click "[data-action=reset]"
+npm run --silent check:scene -- template/mashhad/examples/interactive.html --require "#status-value" --click "[data-choice=Build]" --click "[data-action=reset]"
 ```
 
 You can also pass an absolute path to a scene in another workspace. Quote paths containing spaces. Only open trusted local files: the page executes JavaScript. The checker uses the development checkout's browser tools. The workspace needs no package installation.
@@ -18,7 +18,7 @@ You can also pass an absolute path to a scene in another workspace. Quote paths 
 
 The example checks three states at 1280×720, 390×844 and 844×390. Exit code 0 means the checks passed, 1 means review the reported issues, and 2 indicates a usage or startup problem.
 
-Each `--require` CSS selector needs at least one visible match intersecting the viewport. The checker looks for Studio's controls and Reset in the DOM, allowing the player bar to auto-hide. Horizontal overflow, runtime errors, failed resources and HTTP attempts are findings. `scrollY` reports extra document height in pixels for review. Vertical scrolling alone does not fail the check.
+Each `--require` CSS selector needs at least one visible match intersecting the viewport. The checker looks for Mashhad's controls and Reset in the DOM, allowing the player bar to auto-hide. Horizontal overflow, runtime errors, failed resources and HTTP attempts are findings. `scrollY` reports extra document height in pixels for review. Vertical scrolling alone does not fail the check.
 
 Use unique CSS selectors for clicks. A failed click stops that viewport's sequence. The checker samples after fonts load and two animation frames; delayed transitions may need a separate playback test. Keep reports local if page messages or resource URLs contain sensitive details.
 

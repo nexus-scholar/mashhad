@@ -1,16 +1,16 @@
 /*
- * Studio guided experiences engine entry point.
+ * Mashhad guided experiences engine entry point.
  *
- *   const engine = StudioGuided.create(guidedConfig, sceneDuration);
+ *   const engine = MashhadGuided.create(guidedConfig, sceneDuration);
  *
- * Exported as a module for bundlers and installed as window.StudioGuided in
+ * Exported as a module for bundlers and installed as window.MashhadGuided in
  * the browser. Checkpoint status values in the snapshots returned by
  * `checkpoints`:
  *   pending   not opened yet (a previous response may still be present)
  *   open      panel open, not resolved
  *   resolved  panel open and resolved (expected choice, reveal or complete)
  *   complete  closed after resolution or acknowledgement
- *   skipped   closed unresolved (optional, or presenter-led continue)
+ *   skipped   closed unresolved (optional, or manual continue)
  */
 import { createExperience } from './engine';
 import type { GuidedConfig, GuidedEngine, GuidedNamespace } from './types';
@@ -23,5 +23,5 @@ export function create(config: GuidedConfig, duration: number): GuidedEngine {
 const namespace: GuidedNamespace = { create };
 
 if (typeof window !== 'undefined' && typeof window.document === 'object') {
-  window.StudioGuided = namespace;
+  window.MashhadGuided = namespace;
 }

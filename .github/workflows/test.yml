@@ -125,7 +125,7 @@ jobs:
     env:
       # Tests resolve Playwright through this spec. playwright-core ships the
       # types and drives the runner's installed Chrome.
-      STUDIO_PLAYWRIGHT: playwright-core
+      MASHHAD_PLAYWRIGHT: playwright-core
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -145,11 +145,15 @@ jobs:
         run: node tests/player.mts
       - name: Run guided browser checks
         run: node tests/guided-browser.mts
+      - name: Check interactive navigation and manual sequences
+        run: |
+          node tests/navigation-browser.mts
+          node tests/step-sequence.mts
       - name: Verify offline scene checks
         run: node tests/check-scene.mts
       - name: Run portability browser checks
         env:
-          STUDIO_REQUIRE_BROWSER: '1'
+          MASHHAD_REQUIRE_BROWSER: '1'
         run: node --test tests/portability.test.mts
       - name: Upload screenshots on failure
         if: failure()

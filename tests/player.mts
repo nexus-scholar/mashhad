@@ -1,7 +1,7 @@
 // Browser checks for the shipped player: both modes, three viewports,
 // keyboard, touch, focus and destroy behaviour.
 // Run with: node tests/player.mts (after installing Playwright or setting
-// STUDIO_PLAYWRIGHT).
+// MASHHAD_PLAYWRIGHT).
 import assert from 'node:assert/strict';
 import type { Locator } from 'playwright-core';
 import {
@@ -19,7 +19,7 @@ import {
 const playwright = await loadPlaywright();
 if (!playwright) {
   throw new Error(
-    'Playwright is unavailable: install it or set STUDIO_PLAYWRIGHT',
+    'Playwright is unavailable: install it or set MASHHAD_PLAYWRIGHT',
   );
 }
 const output = await screenshotDir('player');
@@ -231,7 +231,7 @@ async function checkKeyboardFocusRegressions(): Promise<void> {
     await page.evaluate(() => {
       const stage = document.querySelector('#stage');
       if (!stage) throw new Error('#stage is missing');
-      window.player = Studio.mount(stage, { duration: 1, draw() {} }, { mode: 'animation' });
+      window.player = Mashhad.mount(stage, { duration: 1, draw() {} }, { mode: 'animation' });
     });
     assert.equal(
       await page.evaluate(() => document.querySelector('#stage')?.getAttribute('tabindex')),
@@ -244,7 +244,7 @@ async function checkKeyboardFocusRegressions(): Promise<void> {
     await page.evaluate(() => {
       const stage = document.querySelector('#stage');
       if (!stage) throw new Error('#stage is missing');
-      window.player = Studio.mount(stage, { duration: 1, draw() {} }, { mode: 'animation' });
+      window.player = Mashhad.mount(stage, { duration: 1, draw() {} }, { mode: 'animation' });
     });
     assert.equal(
       await page.evaluate(() => document.querySelector('#stage')?.getAttribute('tabindex')),
@@ -258,7 +258,7 @@ async function checkKeyboardFocusRegressions(): Promise<void> {
       const stage = document.querySelector('#stage');
       if (!stage) throw new Error('#stage is missing');
       stage.setAttribute('tabindex', '7');
-      window.player = Studio.mount(stage, { duration: 1, draw() {} }, { mode: 'animation' });
+      window.player = Mashhad.mount(stage, { duration: 1, draw() {} }, { mode: 'animation' });
     });
     await tabTo(page, '[data-action="reset"]');
     await page.evaluate(() => player.destroy());
@@ -284,7 +284,7 @@ async function checkTemplateExample(
   height: number,
   touch: boolean,
 ): Promise<void> {
-  const source = new URL(`../template/studio/examples/${mode}.html`, import.meta.url);
+  const source = new URL(`../template/mashhad/examples/${mode}.html`, import.meta.url);
   const { page, errors } = await openPage(browser, {
     viewport: { width, height },
     hasTouch: touch,

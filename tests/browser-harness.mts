@@ -1,8 +1,8 @@
 // Shared Playwright harness for the browser-driven checks.
 //
 // Playwright is a dev-only dependency: CI installs it for the browser job and
-// docs/CLI jobs never import this file at runtime. STUDIO_PLAYWRIGHT may point
-// at an absolute Playwright module path; STUDIO_BROWSER selects a Chromium
+// docs/CLI jobs never import this file at runtime. MASHHAD_PLAYWRIGHT may point
+// at an absolute Playwright module path; MASHHAD_BROWSER selects a Chromium
 // channel.
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp } from 'node:fs/promises';
@@ -51,11 +51,11 @@ function isPlaywrightModule(value: unknown): value is PlaywrightModule {
   return typeof chromium === 'object' && chromium !== null;
 }
 
-// Resolves Playwright from STUDIO_PLAYWRIGHT (package directory, entry file or
+// Resolves Playwright from MASHHAD_PLAYWRIGHT (package directory, entry file or
 // bare specifier) with the same fallbacks the portability suite has always
 // used. Returns null when no candidate looks like Playwright.
 export async function loadPlaywright(): Promise<PlaywrightModule | null> {
-  const spec = process.env.STUDIO_PLAYWRIGHT?.trim();
+  const spec = process.env.MASHHAD_PLAYWRIGHT?.trim();
   const attempts: Array<() => Promise<unknown>> = [];
   if (spec) {
     attempts.push(async () => require(spec));
@@ -75,6 +75,7 @@ export async function loadPlaywright(): Promise<PlaywrightModule | null> {
     const defaultSpec = 'playwright';
     attempts.push(async () => require(defaultSpec));
     attempts.push(async () => unwrapModule(await import(defaultSpec)));
+    attempts.push(async () => require('playwright-core'));
   }
   for (const attempt of attempts) {
     try {
@@ -87,12 +88,12 @@ export async function loadPlaywright(): Promise<PlaywrightModule | null> {
   return null;
 }
 
-// Prefers STUDIO_BROWSER, then the installed Chrome channel, then Playwright's
+// Prefers MASHHAD_BROWSER, then the installed Chrome channel, then Playwright's
 // bundled Chromium.
 export async function launchChromium(
   chromium: PlaywrightModule['chromium'],
 ): Promise<Browser> {
-  const channel = process.env.STUDIO_BROWSER;
+  const channel = process.env.MASHHAD_BROWSER;
   if (channel) return chromium.launch({ channel });
   try {
     return await chromium.launch({ channel: 'chrome' });

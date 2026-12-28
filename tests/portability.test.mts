@@ -4,11 +4,11 @@
 // copied local player offline in both modes with minimal synthetic scenes.
 //
 // Run with: node --test tests/portability.test.mts
-// For browser checks set STUDIO_PLAYWRIGHT to an absolute Playwright module
+// For browser checks set MASHHAD_PLAYWRIGHT to an absolute Playwright module
 // path (a package directory or its entry file) and, optionally,
-// STUDIO_BROWSER to a Chromium channel name. No path is hardcoded here;
+// MASHHAD_BROWSER to a Chromium channel name. No path is hardcoded here;
 // without Playwright or a browser the browser test is skipped. Set
-// STUDIO_REQUIRE_BROWSER=1 (as CI does) to fail instead of skip when the
+// MASHHAD_REQUIRE_BROWSER=1 (as CI does) to fail instead of skip when the
 // browser test cannot run.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,7 +23,7 @@ import {
   makeTempRoot,
   readProjectFile,
   repoRoot,
-  runStudio,
+  runMashhad,
 } from './cli-harness.mts';
 import {
   errorMessage,
@@ -114,7 +114,7 @@ function isSameOrInside(root: string, candidate: string): boolean {
 function assertOutsideRepo(target: string): void {
   assert.ok(
     !isSameOrInside(repoRoot, target),
-    `generated project must be outside the Studio repository: ${target}`,
+    `generated project must be outside the Mashhad repository: ${target}`,
   );
 }
 
@@ -124,13 +124,13 @@ function generateAndRelocate(
   t: TestContext,
   def: CaseDefinition,
 ): { root: string; relocated: string } {
-  const root = makeTempRoot(t, `studio-portability-${def.id}-`);
+  const root = makeTempRoot(t, `mashhad-portability-${def.id}-`);
 
   const originParent = path.join(root, 'origin');
   fs.mkdirSync(originParent);
   assertOutsideRepo(originParent);
 
-  const created = runStudio(
+  const created = runMashhad(
     ['create', def.name, '--parent', originParent, ...def.args],
     { cwd: root },
   );
@@ -188,7 +188,7 @@ function generateAndRelocate(
       `${def.id}: ${rel} references a remote URL`,
     );
   }
-  for (const rel of PROJECT_FILES.filter((file) => file.startsWith('studio/player/'))) {
+  for (const rel of PROJECT_FILES.filter((file) => file.startsWith('mashhad/player/'))) {
     const template = fs.readFileSync(path.join(repoRoot, 'template', ...rel.split('/')));
     const copied = fs.readFileSync(path.join(relocated, ...rel.split('/')));
     assert.ok(template.equals(copied), `${def.id}: relocated ${rel} must match the template copy`);
@@ -214,18 +214,18 @@ function animationHtml(def: CaseDefinition): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Synthetic animation</title>
-<link rel="stylesheet" href="studio/player/player.css">
-<link rel="stylesheet" href="studio/player/guided.css">
+<link rel="stylesheet" href="mashhad/player/player.css">
+<link rel="stylesheet" href="mashhad/player/guided.css">
 <style>html,body{margin:0;height:100%}#stage{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}#t{position:absolute;inset-block-start:8px;inset-inline-start:8px;font:14px system-ui}</style>
 </head>
 <body>
 <main id="stage"><canvas></canvas><output id="t">0</output></main>
-<script src="studio/player/guided.js"></script>
-<script src="studio/player/guided-panel.js"></script>
-<script src="studio/player/player.js"></script>
+<script src="mashhad/player/guided.js"></script>
+<script src="mashhad/player/guided-panel.js"></script>
+<script src="mashhad/player/player.js"></script>
 <script>
 window.__draws = [];
-window.player = Studio.mount(document.querySelector('#stage'), {
+window.player = Mashhad.mount(document.querySelector('#stage'), {
   duration: 4,
   resize(w, h) { const c = document.querySelector('canvas'); c.width = w; c.height = h; },
   draw(seconds, state) {
@@ -250,21 +250,21 @@ function interactiveHtml(def: CaseDefinition): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Synthetic interactive</title>
-<link rel="stylesheet" href="studio/player/player.css">
-<link rel="stylesheet" href="studio/player/guided.css">
+<link rel="stylesheet" href="mashhad/player/player.css">
+<link rel="stylesheet" href="mashhad/player/guided.css">
 <style>html,body{margin:0;height:100%}#stage{position:relative;width:100vw;height:100dvh}#point{position:absolute;inset-inline-start:16px;top:16px;width:52px;height:52px;border-radius:50%}</style>
 </head>
 <body>
 <main id="stage"><button id="point" type="button">+</button></main>
-<script src="studio/player/guided.js"></script>
-<script src="studio/player/guided-panel.js"></script>
-<script src="studio/player/player.js"></script>
+<script src="mashhad/player/guided.js"></script>
+<script src="mashhad/player/guided-panel.js"></script>
+<script src="mashhad/player/player.js"></script>
 <script>
 window.__scene = { pos: 0, resets: 0 };
 const point = document.querySelector('#point');
 function render() { point.style.transform = 'translateX(' + window.__scene.pos + 'px)'; }
 point.addEventListener('click', () => { window.__scene.pos += 24; render(); });
-window.player = Studio.mount(document.querySelector('#stage'), {
+window.player = Mashhad.mount(document.querySelector('#stage'), {
   reset() { window.__scene.resets += 1; window.__scene.pos = 0; render(); }
 }, { mode: 'interactive', labels: ${JSON.stringify(def.labels)} });
 </script>
@@ -274,11 +274,11 @@ window.player = Studio.mount(document.querySelector('#stage'), {
 }
 
 const PLAYER_SCRIPTS = [
-  'studio/player/guided.js',
-  'studio/player/guided-panel.js',
-  'studio/player/player.js',
+  'mashhad/player/guided.js',
+  'mashhad/player/guided-panel.js',
+  'mashhad/player/player.js',
 ];
-const PLAYER_STYLES = ['studio/player/player.css', 'studio/player/guided.css'];
+const PLAYER_STYLES = ['mashhad/player/player.css', 'mashhad/player/guided.css'];
 
 function assertSyntheticLocal(relocated: string, file: string): void {
   const html = fs.readFileSync(path.join(relocated, file), 'utf8');
@@ -312,9 +312,9 @@ async function checkAnimation(
     await page.waitForFunction(
       () =>
         window.player &&
-        window.Studio &&
-        window.StudioGuided &&
-        window.StudioGuidedPanel,
+        window.Mashhad &&
+        window.MashhadGuided &&
+        window.MashhadGuidedPanel,
     );
     const nav = page.locator('nav[data-mode="animation"]');
     assert.ok(await nav.isVisible(), `${def.id} animation: controls must be visible`);
@@ -387,9 +387,9 @@ async function checkInteractive(
     await page.waitForFunction(
       () =>
         window.player &&
-        window.Studio &&
-        window.StudioGuided &&
-        window.StudioGuidedPanel,
+        window.Mashhad &&
+        window.MashhadGuided &&
+        window.MashhadGuidedPanel,
     );
     const nav = page.locator('nav[data-mode="interactive"]');
     assert.ok(await nav.isVisible(), `${def.id} interactive: controls must be visible`);
@@ -442,14 +442,14 @@ async function checkInteractive(
 }
 
 test('relocated player works offline in animation and interactive modes', async (t) => {
-  const requireBrowser = /^(1|true)$/i.test(process.env.STUDIO_REQUIRE_BROWSER ?? '');
+  const requireBrowser = /^(1|true)$/i.test(process.env.MASHHAD_REQUIRE_BROWSER ?? '');
   const unavailable = (reason: string): void => {
     if (requireBrowser) assert.fail(reason);
     t.skip(reason);
   };
   const playwright = await loadPlaywright();
   if (!playwright) {
-    unavailable('Playwright unavailable: set STUDIO_PLAYWRIGHT to an absolute Playwright module path');
+    unavailable('Playwright unavailable: set MASHHAD_PLAYWRIGHT to an absolute Playwright module path');
     return;
   }
   const browser = await launchChromium(playwright.chromium).catch((error: unknown) => {

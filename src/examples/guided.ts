@@ -9,10 +9,10 @@ import type { GuidedPacing, GuidedPlayer } from '../player';
 import { queryRequired } from './dom';
 import { GUIDED_CHECKPOINTS } from './guided-checkpoints';
 import { createTriangleScene, type TriangleElements } from './guided-triangle';
-import { mountGuided, publishPlayer } from './studio';
+import { mountGuided, publishPlayer } from './mashhad';
 
 function isPacing(value: string): value is GuidedPacing {
-  return value === 'selfPaced' || value === 'presenterLed';
+  return value === 'selfPaced' || value === 'manual';
 }
 
 function readTriangleElements(): TriangleElements {
@@ -58,7 +58,7 @@ export function startGuidedExample(): GuidedPlayer {
     if (isPacing(pacing.value)) player?.setPacing(pacing.value);
     if (player) pacing.value = player.pacing;
     elements.status.textContent =
-      `Pacing: ${pacing.value === 'presenterLed' ? 'Presenter-led' : 'Self-paced'}.`;
+      `Pacing: ${pacing.value === 'manual' ? 'Manual' : 'Self-paced'}.`;
   });
 
   return player;

@@ -44,6 +44,22 @@ export interface GuidedScene extends AnimationScene {
   beginInteraction?(checkpoint: CheckpointSnapshot, done: () => void): (() => void) | void;
 }
 
+export interface NavigationState {
+  current: number;
+  total: number;
+  canPrevious: boolean;
+  canNext: boolean;
+  previousLabel?: string;
+  nextLabel?: string;
+  progressLabel?: string;
+}
+
+export interface InteractiveNavigation {
+  getState(): NavigationState;
+  previous(): void;
+  next(): void;
+}
+
 export interface PlayerOptions {
   mode?: PlayerMode;
   motion?: MotionMode;
@@ -53,6 +69,7 @@ export interface PlayerOptions {
   labels?: LabelOverrides;
   label?: LabelOverrides;
   guided?: GuidedConfig;
+  navigation?: InteractiveNavigation;
   [key: string]: unknown;
 }
 
@@ -66,6 +83,7 @@ export interface Player {
   seek(seconds: number): void;
   reset(): void;
   destroy(): void;
+  updateNavigation?(): void;
   readonly time: number;
   readonly playing: boolean;
   replay?(): void;
@@ -97,10 +115,10 @@ export interface GuidedPlayer extends Player {
 
 export type Mount = (root: HTMLElement, scene: Scene, options?: PlayerOptions | null) => Player;
 
-export interface StudioNamespace {
+export interface MashhadNamespace {
   mount?: Mount;
   [key: string]: unknown;
 }
 
-export type StudioGuidedNamespace = GuidedNamespace;
-export type StudioGuidedPanelNamespace = GuidedPanelNamespace;
+export type MashhadGuidedNamespace = GuidedNamespace;
+export type MashhadGuidedPanelNamespace = GuidedPanelNamespace;

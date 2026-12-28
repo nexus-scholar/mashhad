@@ -1,5 +1,5 @@
-// Shared harness for the Node-side studio CLI tests: run the public
-// studio.mjs artifact, read generated files and manage temp workspaces.
+// Shared harness for the Node-side mashhad CLI tests: run the public
+// mashhad.mjs artifact, read generated files and manage temp workspaces.
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,8 +14,8 @@ export interface RunResult {
   stderr: string;
 }
 
-export const studioMjs = fileURLToPath(new URL('../studio.mjs', import.meta.url));
-export const repoRoot = path.dirname(studioMjs);
+export const mashhadMjs = fileURLToPath(new URL('../mashhad.mjs', import.meta.url));
+export const repoRoot = path.dirname(mashhadMjs);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -27,12 +27,12 @@ function errorValue(error: unknown, key: string): unknown {
 
 // Runs the CLI as a child process and normalises both success and failure into
 // a RunResult, so tests can assert on the exit status and combined output.
-export function runStudio(
+export function runMashhad(
   args: readonly string[],
   options: { cwd?: string } = {},
 ): RunResult {
   try {
-    const stdout = execFileSync(process.execPath, [studioMjs, ...args], {
+    const stdout = execFileSync(process.execPath, [mashhadMjs, ...args], {
       cwd: options.cwd,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -54,7 +54,7 @@ export function combined(result: RunResult): string {
 }
 
 // Creates a temp folder that the test removes afterwards.
-export function makeTempRoot(t: TestContext, prefix = 'studio-test-'): string {
+export function makeTempRoot(t: TestContext, prefix = 'mashhad-test-'): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
   t.after(() => {
     fs.rmSync(root, { recursive: true, force: true });
@@ -71,7 +71,7 @@ export function assertDoctorOk(
   options: { useCwd?: boolean; cwd?: string } = {},
 ): void {
   const args = options.useCwd ? ['doctor'] : ['doctor', projectDir];
-  const result = runStudio(args, { cwd: options.cwd });
+  const result = runMashhad(args, { cwd: options.cwd });
   assert.equal(
     result.status,
     0,

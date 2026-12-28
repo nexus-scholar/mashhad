@@ -20,7 +20,7 @@ import path from 'node:path';
 import { CliError, errorCode, errorStderr, fail } from './errors.ts';
 import { isSameOrInside, statOrNull } from './fs-utils.ts';
 import { TEMPLATE_FILES, VERSION } from './manifest.ts';
-import { STUDIO_DIR, TEMPLATE_DIR } from './paths.ts';
+import { MASHHAD_DIR, TEMPLATE_DIR } from './paths.ts';
 import { substituteTemplateFields, type TemplateFields } from './template.ts';
 import { validateField, validateName } from './validate.ts';
 
@@ -73,21 +73,21 @@ async function initGit(cwd: string): Promise<void> {
   }
 }
 
-// The CLI may live inside a Studio checkout, but it must never write a project
+// The CLI may live inside a Mashhad checkout, but it must never write a project
 // into it. Check the lexical paths first, then the resolved ones so a symlink
 // or junction cannot smuggle the destination back inside.
-async function assertOutsideStudio(parentDir: string, targetDir: string): Promise<void> {
-  const refuse = (): never => fail('Refusing to create a project inside the studio repository');
-  if (isSameOrInside(STUDIO_DIR, parentDir) || isSameOrInside(STUDIO_DIR, targetDir)) {
+async function assertOutsideMashhad(parentDir: string, targetDir: string): Promise<void> {
+  const refuse = (): never => fail('Refusing to create a project inside the mashhad repository');
+  if (isSameOrInside(MASHHAD_DIR, parentDir) || isSameOrInside(MASHHAD_DIR, targetDir)) {
     refuse();
   }
   try {
-    const [studioReal, parentReal] = await Promise.all([
-      realpath(STUDIO_DIR),
+    const [mashhadReal, parentReal] = await Promise.all([
+      realpath(MASHHAD_DIR),
       realpath(parentDir),
     ]);
     const targetReal = path.join(parentReal, path.basename(targetDir));
-    if (isSameOrInside(studioReal, parentReal) || isSameOrInside(studioReal, targetReal)) {
+    if (isSameOrInside(mashhadReal, parentReal) || isSameOrInside(mashhadReal, targetReal)) {
       refuse();
     }
   } catch (error) {
@@ -116,7 +116,7 @@ export async function createProject(options: CreateOptions): Promise<void> {
   if (!parentStat.isDirectory()) fail(`Parent is not a folder: ${parentDir}`);
 
   const targetDir = path.join(parentDir, name);
-  await assertOutsideStudio(parentDir, targetDir);
+  await assertOutsideMashhad(parentDir, targetDir);
 
   if (await statOrNull(targetDir, lstat)) {
     fail(`Destination already exists: ${targetDir}`);
@@ -136,15 +136,15 @@ export async function createProject(options: CreateOptions): Promise<void> {
   let stagingDir: string | null = null;
   let claimed = false;
   try {
-    stagingDir = await mkdtemp(path.join(parentDir, '.studio-staging-'));
+    stagingDir = await mkdtemp(path.join(parentDir, '.mashhad-staging-'));
     for (const rel of TEMPLATE_FILES) {
       await copyTemplateFile(rel, stagingDir, fields);
     }
-    await mkdir(path.join(stagingDir, 'studio'), { recursive: true });
+    await mkdir(path.join(stagingDir, 'mashhad'), { recursive: true });
     await mkdir(path.join(stagingDir, 'assets'), { recursive: true });
     await mkdir(path.join(stagingDir, 'content'), { recursive: true });
     await writeFile(
-      path.join(stagingDir, 'studio', 'version.json'),
+      path.join(stagingDir, 'mashhad', 'version.json'),
       `${JSON.stringify({ version: VERSION, files: [...TEMPLATE_FILES] }, null, 2)}\n`,
       'utf8',
     );

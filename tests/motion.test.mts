@@ -70,7 +70,7 @@ test('helpers are deterministic: same input, same output, no state', () => {
 test('animation example uses the local helper; template stays untouched', () => {
   const html = fs.readFileSync(new URL('../examples/animation.html', import.meta.url), 'utf8');
   assert.match(html, /<script src="\.\/motion\.js"><\/script>/);
-  assert.match(html, /StudioMotion/);
+  assert.match(html, /MashhadMotion/);
   assert.equal(fs.existsSync(new URL('../examples/motion.js', import.meta.url)), true);
-  assert.equal(fs.existsSync(new URL('../template/studio/player/motion.js', import.meta.url)), false);
+  assert.equal(fs.existsSync(new URL('../template/mashhad/player/motion.js', import.meta.url)), false);
 });

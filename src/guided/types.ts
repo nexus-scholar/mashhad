@@ -1,5 +1,5 @@
 /*
- * Shared types for the Studio guided experience engine and checkpoint panel.
+ * Shared types for the Mashhad guided experience engine and checkpoint panel.
  *
  * The engine owns checkpoint order, pacing and progress. The panel renders the
  * active checkpoint and forwards participant actions. Both are dependency-free
@@ -7,7 +7,7 @@
  */
 
 /** How the host paces a guided experience. */
-export type Pacing = 'selfPaced' | 'presenterLed';
+export type Pacing = 'selfPaced' | 'manual';
 
 /** Checkpoint kinds understood by the engine. */
 export type CheckpointKind = 'pause' | 'response' | 'interaction';
@@ -51,7 +51,7 @@ export type CheckpointConfig =
   | InteractionCheckpointConfig
   | ResponseCheckpointConfig;
 
-/** The guided option accepted by Studio.mount and StudioGuided.create. */
+/** The guided option accepted by Mashhad.mount and MashhadGuided.create. */
 export interface GuidedConfig {
   /** Defaults to 'selfPaced'. */
   pacing?: Pacing | null;
@@ -97,7 +97,7 @@ export type CheckpointSnapshot =
   | InteractionCheckpointSnapshot
   | ResponseCheckpointSnapshot;
 
-/** The guided engine returned by StudioGuided.create. */
+/** The guided engine returned by MashhadGuided.create. */
 export interface GuidedEngine {
   play(): void;
   pause(): void;
@@ -153,12 +153,12 @@ export interface GuidedPanel {
   destroy(): void;
 }
 
-/** Classic-script namespace installed as window.StudioGuided. */
+/** Classic-script namespace installed as window.MashhadGuided. */
 export interface GuidedNamespace {
   create(config: GuidedConfig, duration: number): GuidedEngine;
 }
 
-/** Classic-script namespace installed as window.StudioGuidedPanel. */
+/** Classic-script namespace installed as window.MashhadGuidedPanel. */
 export interface GuidedPanelNamespace {
   mount(
     root: HTMLElement,
@@ -170,9 +170,9 @@ export interface GuidedPanelNamespace {
 
 declare global {
   interface Window {
-    StudioGuided?: GuidedNamespace;
-    StudioGuidedPanel?: GuidedPanelNamespace;
+    MashhadGuided?: GuidedNamespace;
+    MashhadGuidedPanel?: GuidedPanelNamespace;
   }
   /** Node/globalThis fallback used by the classic panel script. */
-  var StudioGuidedPanel: GuidedPanelNamespace | undefined;
+  var MashhadGuidedPanel: GuidedPanelNamespace | undefined;
 }

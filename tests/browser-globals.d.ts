@@ -8,13 +8,13 @@ import type {
 import type { GuidedNamespace, GuidedPanelNamespace } from '../src/guided/types';
 
 declare global {
-  interface StudioSceneState {
+  interface MashhadSceneState {
     reducedMotion: boolean;
   }
 
-  interface StudioScene {
+  interface MashhadScene {
     duration?: number;
-    draw?(seconds: number, state: StudioSceneState): void;
+    draw?(seconds: number, state: MashhadSceneState): void;
     resize?(width: number, height: number): void;
     reset?(): void;
     beginInteraction?(
@@ -23,19 +23,19 @@ declare global {
     ): (() => void) | void;
   }
 
-  interface StudioGuidedOptions {
+  interface MashhadGuidedOptions {
     pacing?: string;
     checkpoints?: unknown[];
   }
 
-  interface StudioMountOptions {
+  interface MashhadMountOptions {
     mode?: 'animation' | 'interactive';
     motion?: 'auto' | 'smooth' | 'reduced';
     labels?: Record<string, string>;
-    guided?: StudioGuidedOptions;
+    guided?: MashhadGuidedOptions;
   }
 
-  interface StudioPlayer {
+  interface MashhadPlayer {
     readonly time: number;
     readonly playing: boolean;
     readonly pacing: string | null;
@@ -53,30 +53,30 @@ declare global {
     destroy(): void;
   }
 
-  interface StudioStatic {
+  interface MashhadStatic {
     mount(
       root: Element,
-      scene: StudioScene,
-      options?: StudioMountOptions,
-    ): StudioPlayer;
+      scene: MashhadScene,
+      options?: MashhadMountOptions,
+    ): MashhadPlayer;
   }
 
-  interface StudioGuidedStatic {
+  interface MashhadGuidedStatic {
     create(config: unknown, duration: unknown): GuidedEngine;
   }
 
-  interface StudioGuidedPanelStatic {
+  interface MashhadGuidedPanelStatic {
     mount(...args: unknown[]): unknown;
   }
 
   interface Window {
-    player: StudioPlayer;
-    iframePlayer: StudioPlayer;
-    Studio: StudioStatic;
+    player: MashhadPlayer;
+    iframePlayer: MashhadPlayer;
+    Mashhad: MashhadStatic;
     // The guided sources own these two globals; keep the declarations here
     // identical to src/guided/types.ts so one program can merge both.
-    StudioGuided?: GuidedNamespace;
-    StudioGuidedPanel?: GuidedPanelNamespace;
+    MashhadGuided?: GuidedNamespace;
+    MashhadGuidedPanel?: GuidedPanelNamespace;
     __draws: Array<[seconds: number, reducedMotion: boolean]>;
     __scene: { pos: number; resets: number };
     sceneKeys: number;
@@ -85,9 +85,9 @@ declare global {
 
   // The player scripts publish these on the global object, so bare
   // references inside the page resolve to the same values as window.*.
-  var player: StudioPlayer;
-  var Studio: StudioStatic;
-  var StudioGuided: StudioGuidedStatic;
+  var player: MashhadPlayer;
+  var Mashhad: MashhadStatic;
+  var MashhadGuided: MashhadGuidedStatic;
 }
 
 export {};

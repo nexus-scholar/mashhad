@@ -1,4 +1,4 @@
-// Entry point for the Studio CLI. esbuild bundles this file into studio.mjs
+// Entry point for the Mashhad CLI. esbuild bundles this file into mashhad.mjs
 // at the repository root; every other module here is internal.
 import { parseCreateArgs, parseDoctorArgs } from './args.ts';
 import { createProject } from './create.ts';

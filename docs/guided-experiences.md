@@ -2,16 +2,16 @@
 
 [All guides](README.md) · [Illustrated walkthrough](checkpoints.md) · [Runtime diagrams](runtime.md)
 
-**Delivered in Studio 0.3.** This document specifies the guided behavior implemented by `src/guided/` (`engine`, `progress`, `snapshots`, `validation` and `panel`) and the player integration. The shipped `guided.js` and `guided-panel.js` are generated classic scripts. Items still deferred are marked as future work below.
+**Delivered in Mashhad 0.3.** This document specifies the guided behavior implemented by `src/guided/` (`engine`, `progress`, `snapshots`, `validation` and `panel`) and the player integration. The shipped `guided.js` and `guided-panel.js` are generated classic scripts. Items still deferred are marked as future work below.
 
 Guided experiences add checkpoints to a seekable animation. Projects supply prompts, visual content and localized labels. A course might label its pacing choices “Student” and “Classroom”; a product demonstration might use “Explore” and “Presentation”. These labels never drive player logic.
 
 ## Mounting an experience
 
-`Studio.mount(root, scene, options)` keeps the existing `animation` and `interactive` modes. Only `animation` has a timeline. Omitting `guided` preserves 0.2 behavior, including free seeking. A future `continuous` policy for automated playback and export is outside 0.3.
+`Mashhad.mount(root, scene, options)` keeps the existing `animation` and `interactive` modes. Only `animation` has a timeline. Omitting `guided` preserves 0.2 behavior, including free seeking. A future `continuous` policy for automated playback and export is outside 0.3.
 
 ```js
-Studio.mount(root, scene, {
+Mashhad.mount(root, scene, {
   mode: 'animation',
   guided: {
     pacing: 'selfPaced',
@@ -37,14 +37,14 @@ Each checkpoint has a finite `at` in seconds between 0 and `scene.duration` incl
 
 ## Pacing
 
-| Behavior | `selfPaced` (default) | `presenterLed` |
+| Behavior | `selfPaced` (default) | `manual` |
 | --- | --- | --- |
 | Control | Participant | Presenter |
 | Continue | Available for pauses, optional checkpoints and resolved requirements | Always available |
 | Response feedback | Check on submit; allow retry after a mismatch | Manual reveal of the expected response without fabricating a participant choice |
 | Forward seek | Stop at the earliest unresolved required checkpoint | Unrestricted |
 
-Both policies pause during playback. `setPacing(value)` pauses, preserves progress and updates the open panel in place. Switching to `selfPaced` applies requirements from the current time onward. Switching to `presenterLed` releases restrictions. A manual reveal resolves the checkpoint. The host owns the pacing selector and reads the `pacing` getter.
+Both policies pause during playback. `setPacing(value)` pauses, preserves progress and updates the open panel in place. Switching to `selfPaced` applies requirements from the current time onward. Switching to `manual` releases restrictions. A manual reveal resolves the checkpoint. The host owns the pacing selector and reads the `pacing` getter.
 
 ## State and navigation
 
@@ -87,7 +87,7 @@ An eight-second animation shows a triangle with base 4, height `h(t) = 1 + t/4` 
 
 1. Cross checkpoints at 2 and 4 seconds. Each opens once at the exact timestamp. Test a long frame, tied timestamps, zero and duration separately.
 2. Continue from playback resumes; Continue after a seek stays paused. A required pause can always be acknowledged.
-3. Seek from 0 to 6 across a required response at 4. Expect 4 in `selfPaced` and 6 in `presenterLed`. Test slider, keyboard and API paths.
+3. Seek from 0 to 6 across a required response at 4. Expect 4 in `selfPaced` and 6 in `manual`. Test slider, keyboard and API paths.
 4. Rewind after a response. Verify the choice remains, completed prompts stay closed and the frame matches a fresh draw at the same time.
 5. Replay preserves progress. Reset clears it and calls the scene reset hook exactly once.
 6. Submit a mismatch, retry and match. Check attempt count, Continue eligibility and preservation of earlier progress.

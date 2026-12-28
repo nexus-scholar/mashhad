@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repo = fileURLToPath(new URL('../', import.meta.url));
-const starter = 'template/studio/examples/interactive.html';
+const starter = 'template/mashhad/examples/interactive.html';
 type Check = { width: number; height: number; step: number; issues: string[] };
 
 function run(status: number, ...args: string[]): string {
@@ -41,17 +41,17 @@ const dir = fs.mkdtempSync(path.join(build, 'scene checks-'));
 try {
   const file = path.join(dir, 'scene.html');
   fs.writeFileSync(file, `<!doctype html>
-    <link rel="stylesheet" href="../../template/studio/player/player.css">
+    <link rel="stylesheet" href="../../template/mashhad/player/player.css">
     <style>body { margin: 0 } main { position: relative; height: 100vh }</style>
     <main><div><span id="essential">Diagram</span></div><button>Change</button></main>
-    <script src="../../template/studio/player/player.js"></script>
+    <script src="../../template/mashhad/player/player.js"></script>
     <script>
       document.querySelector('button').onclick = () => {
         const diagram = document.querySelector('#essential');
         if (innerWidth < 500) diagram.hidden = true;
         else if (innerWidth < 1000) diagram.parentElement.style.opacity = '0';
       };
-      Studio.mount(document.querySelector('main'), { reset() {} }, { mode: 'interactive' });
+      Mashhad.mount(document.querySelector('main'), { reset() {} }, { mode: 'interactive' });
     </script>`);
   for (const check of inspect(1, file, '--require', '#essential', '--click', 'main > button')) {
     if (check.step === 1 && check.width < 1000) assert.match(check.issues.join(' '), /essential/);
@@ -59,7 +59,7 @@ try {
   }
 
   // A loaded global alone does not establish that a scene mounted.
-  fs.writeFileSync(file, `<!doctype html><script src="../../template/studio/player/player.js"></script>
+  fs.writeFileSync(file, `<!doctype html><script src="../../template/mashhad/player/player.js"></script>
     <button data-action="reset">Reset</button>`);
   for (const check of inspect(1, file)) assert.match(check.issues.join(' '), /player|mount|controls/i);
 } finally {

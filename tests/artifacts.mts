@@ -16,7 +16,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export type GuidedKind = 'pause' | 'response' | 'interaction';
 export type GuidedStatus = 'pending' | 'open' | 'resolved' | 'complete' | 'skipped';
-export type GuidedPacing = 'selfPaced' | 'presenterLed';
+export type GuidedPacing = 'selfPaced' | 'manual';
 
 export interface GuidedCheckpointSnapshot {
   at: number;
@@ -94,9 +94,9 @@ export function isGuidedEngine(value: unknown): value is GuidedEngine {
 }
 
 export function loadGuidedArtifact(): GuidedModule {
-  const artifact: unknown = require('../template/studio/player/guided.js');
+  const artifact: unknown = require('../template/mashhad/player/guided.js');
   if (!isRecord(artifact) || typeof artifact.create !== 'function') {
-    throw new Error('template/studio/player/guided.js must export create()');
+    throw new Error('template/mashhad/player/guided.js must export create()');
   }
   const create = artifact.create;
   return {

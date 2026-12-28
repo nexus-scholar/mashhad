@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>مَشْهَد — مشاهد تفاعلية للويب | Mashhad</title>
+  <meta name="description" content="أنشئ مشاهد تفاعلية ورسومًا متحركة تعمل دون اتصال في المتصفّح. Build interactive scenes with HTML, CSS and JavaScript.">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="site.js"></script>
+</head>
+<body>
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4q0-3 3-1l13 8q2 1 0 2L8 21q-3 2-3-1Z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5v14M17 5v14"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+  <symbol id="open" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.7 22.6c.6.1.8-.3.8-.6v-2.3c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.2.8-1.5-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.2-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.4 4.8 18.4 5 18.4 5c.7 1.7.3 3 .2 3.2.8.8 1.2 1.9 1.2 3.2 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.2c0 .4.2.8.8.6A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+</svg>
+<a class="skip" href="#main" data-en="Skip to content">تخطَّ إلى المحتوى</a>
+<header><div class="wrap bar">
+  <a class="brand" href="#main"><img src="mark.svg" width="46" height="46" alt=""><span data-en="Mashhad">مَشْهَد</span></a>
+  <nav>
+    <a href="#examples" data-en="Examples">الأمثلة</a>
+    <a href="#start" data-en="Quick start">البداية السريعة</a>
+    <a href="https://github.com/nexus-scholar/mashhad/tree/main/docs"><span data-en="Documentation">التوثيق</span> <svg><use href="#open"/></svg></a>
+  </nav>
+  <div class="tools">
+    <a id="language" lang="en" href="?lang=en"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><span>English</span></a>
+    <a class="github" href="https://github.com/nexus-scholar/mashhad" dir="ltr"><svg><use href="#git"/></svg>GitHub</a>
+  </div>
+</div></header>
+<main id="main">
+  <section class="wrap hero">
+    <div>
+      <div class="label"><i></i><span data-en="Interactive scene toolkit">أدوات بناء المشاهد التفاعلية</span></div>
+      <h1><span data-en="Build a scene.">اصنع مشهدًا.</span><br><strong data-en="Set it in motion.">وحرّكه بطريقتك.</strong></h1>
+      <p><span data-en="Create animations and interactive experiences with">أنشئ رسومًا متحركة وتجارب تفاعلية باستخدام</span> <bdi dir="ltr">HTML, CSS, JavaScript</bdi><span data-en=". Add playback controls and guided steps, then run it all offline in a browser.">. أضف أدوات التحكّم وخطوات إرشادية، وشغّل كلّ شيء في المتصفّح دون اتصال.</span></p>
+      <div class="actions">
+        <a class="btn primary" href="#start"><span data-en="Start building">ابدأ مشروعك</span><svg class="forward"><use href="#arrow"/></svg></a>
+        <a class="btn" href="#examples"><svg><use href="#play"/></svg><span data-en="Try examples">جرّب الأمثلة</span></a>
+      </div>
+    </div>
+    <figure>
+      <div id="player" dir="ltr">
+        <div class="art">
+          <svg viewBox="0 0 640 420" role="img" aria-labelledby="desc">
+            <title id="desc" data-en="A satellite circles a blue planet against an orange sun.">قمر صناعي يدور حول كوكب أزرق أمام شمس برتقالية.</title>
+            <defs>
+              <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="#8099ff" opacity=".35"/></pattern>
+              <pattern id="stripe" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V5" stroke="#101a61" stroke-width="2"/></pattern>
+              <clipPath id="globe"><circle r="119"/></clipPath>
+              <path id="star" d="M0-12Q1-1 11 0Q1 1 0 12Q-1 1-11 0Q-1-1 0-12" fill="#fff9dd"/>
+              <g id="wing" stroke="#131f59" stroke-width="3"><rect x="-30" y="-19" width="60" height="38" rx="4" fill="#567afa"/><path d="M-10-18v36M10-18v36M-29 0h58" stroke="#adddff" stroke-width="2"/></g>
+            </defs>
+            <rect width="640" height="420" fill="url(#dots)"/>
+            <g fill="#adcaff" id="stars"></g>
+            <use href="#star" x="116" y="128"/><use href="#star" x="552" y="328"/><use href="#star" x="237" y="53"/><use href="#star" x="63" y="307"/>
+            <circle cx="479" cy="129" r="77" fill="#ff9946"/>
+            <path d="M413 168a77 77 0 0 0 143-39q-69 85-143 39" fill="#ff6f3d"/>
+            <g transform="translate(315 212) rotate(-22)">
+              <g fill="none" stroke="#97afff"><ellipse rx="280" ry="99" stroke-dasharray="6 8"/><ellipse rx="242" ry="68" opacity=".45"/></g>
+              <circle r="119" fill="#496bff" stroke="#b8dbff" stroke-width="3"/>
+              <g clip-path="url(#globe)">
+                <path fill="#8ccfff" d="M-136-68Q-40-34 94-82L49-128H-88ZM-134-32Q-14 0 140-46L140-8Q44 26-134 0ZM-124 15Q-16 64 130 14L121 28Q24 76-124 35ZM-120 65Q-14 93 127 51V113H-90Z"/>
+                <path fill="#233cce" d="M-140-54Q-18-17 134-77L133-66Q21-15-140-40ZM-123 51Q-19 88 127 34V42Q24 100-123 63Z"/>
+                <path fill="#101857" opacity=".45" d="M17-126C131-67 68 110-112 73L-55 143H147V-126Z"/>
+                <path fill="url(#stripe)" d="M62-121C159-16 39 107-101 86L-55 143H147V-126Z"/>
+              </g>
+              <path d="M-242 0a242 68 0 0 0 484 0" fill="none" stroke="#c1dbff" stroke-width="2"/>
+              <path d="M-280 0a280 99 0 0 0 560 0" stroke="#fff5d1" stroke-width="2" stroke-dasharray="6 8" fill="none"/>
+              <circle cx="-200" cy="-38" r="19" fill="#f5dfbb"/><circle cx="-195" cy="-44" r="5" fill="#d6ac90"/><circle cx="-206" cy="-33" r="3" fill="#d6ac90"/>
+              <g id="sat" transform="translate(-165 80) rotate(38)">
+                <rect x="-55" y="-5" width="110" height="10" fill="#f3e5bf"/>
+                <use href="#wing" x="-60"/><use href="#wing" x="60"/>
+                <g stroke="#131f59" stroke-width="3">
+                  <rect x="-23" y="-25" width="46" height="50" rx="6" fill="#ffa137"/>
+                  <rect x="-23" y="-25" width="32" height="50" rx="6" fill="#fff6d9"/>
+                  <circle cx="-7" r="10" fill="#385de5"/><circle cx="-10" cy="-3" r="3" fill="white" stroke="none"/>
+                  <path d="M-5-25v-23" stroke="#fff"/><circle cx="-5" cy="-48" r="6" fill="#ff8845"/>
+                </g>
+              </g>
+            </g>
+          </svg>
+          <div class="scene">orbit.html</div>
+        </div>
+        <div class="controls">
+          <button id="playback" aria-label="تشغيل"><svg><use href="#play"/></svg></button>
+          <button id="reset" aria-label="العودة إلى البداية"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+          <input type="range" min="0" max="1200" value="0" aria-label="موضع التشغيل">
+          <output aria-live="off">0:00 / 0:12</output>
+          <button id="expand" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+        </div>
+      </div>
+      <figcaption data-en="Drag the timeline to move the satellite.">اسحب شريط الزمن لتحريك القمر الصناعي.</figcaption>
+    </figure>
+  </section>
+  <section id="examples"><div class="wrap">
+    <h2 data-en="Four ways to explore a scene">أربع طرق لتجربة المشهد</h2>
+    <div class="cards">
+      <a href="examples/animation.html">
+        <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><path d="M19 15v18l15-9Z" fill="#ffad47"/></svg>
+        <h3 data-en="Animation">الرسوم المتحركة</h3><p data-en="Scrub through a 12-second animation and switch motion settings.">تنقّل بين لحظات حركة مدّتها ١٢ ثانية وجرّب إعدادات الحركة.</p>
+      </a>
+      <a href="examples/interactive.html">
+        <svg viewBox="0 0 48 48"><path d="M10 5v38M24 5v38M38 5v38M5 10h38M5 24h38M5 38h38"/><circle cx="24" cy="24" r="7" fill="#ffad47"/></svg>
+        <h3 data-en="Direct interaction">التفاعل المباشر</h3><p data-en="Drag a point across the grid or move it with the arrow keys.">اسحب نقطة على الشبكة أو حرّكها بمفاتيح الأسهم.</p>
+      </a>
+      <a href="examples/guided.html">
+        <svg viewBox="0 0 48 48"><path d="M7 39 24 8l17 31Z"/><circle cx="24" cy="8" r="5" fill="#ffad47"/><circle cx="7" cy="39" r="4" fill="white"/><circle cx="41" cy="39" r="4" fill="white"/></svg>
+        <h3 data-en="Guided checkpoints">محطّات إرشادية</h3><p data-en="Answer a question and move the triangle’s apex as you pass three checkpoints.">أجب عن سؤال وحرّك رأس المثلث عبر ثلاث محطّات.</p>
+      </a>
+      <a href="examples/navigation.html">
+        <svg viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="32" rx="6"/><path d="m15 19-5 5 5 5m18-10 5 5-5 5"/><circle cx="24" cy="24" r="4" fill="#ffad47"/></svg>
+        <h3 data-en="Navigation">التنقّل بين الخطوات</h3><p data-en="Move back and forth through three steps defined by the scene.">تقدّم وتراجع بين ثلاث خطوات يحدّدها المشهد نفسه.</p>
+      </a>
+    </div>
+  </div></section>
+  <section id="start" class="wrap">
+    <div><h2 data-en="Build your first scene">أنشئ مشهدك الأول</h2>
+      <p data-en="With Git and Node.js 24 installed, run these commands. Open orbit/PROJECT.md in the new folder, then try the starter scenes in mashhad/examples/.">بعد تثبيت Git وNode.js 24، نفّذ هذه الأوامر. افتح ملفّ <bdi>orbit/PROJECT.md</bdi> ثم جرّب المشاهد الجاهزة في مجلّد <bdi dir="ltr">mashhad/examples/</bdi> داخل مشروعك.</p>
+      <a class="guide" href="https://github.com/nexus-scholar/mashhad/blob/main/docs/ar.md"><span data-en="Read the first scene guide">اقرأ دليل المشهد الأول</span><svg class="forward"><use href="#arrow"/></svg></a>
+    </div>
+    <div class="terminal"><div><span>Terminal</span><button id="copy" data-en="Copy commands">نسخ الأوامر</button></div>
+      <pre tabindex="0"><code>git clone https://github.com/nexus-scholar/mashhad.git
+cd mashhad
+node mashhad.mjs create orbit --parent ..
+node mashhad.mjs doctor ../orbit</code></pre>
+      <span id="status" role="status"></span>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap bar">
+  <a class="brand" href="#main"><img src="mark.svg" width="36" height="36" alt=""><span data-en="Mashhad">مَشْهَد</span></a>
+  <a href="https://github.com/nexus-scholar/mashhad">nexus-scholar/mashhad</a>
+  <a href="https://github.com/nexus-scholar/mashhad/issues" data-en="Report an issue">أبلغ عن مشكلة</a>
+  <a href="fonts/OFL.txt" data-en="Cairo font notice">رخصة خط القاهرة</a>
+</div></footer>
+</body></html>

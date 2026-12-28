@@ -1,9 +1,9 @@
 ---
-name: Lesson Publisher
+name: Scene Publisher
 description: Review visual assets, optional players and decoded videos, verify exports, prepare delivery and evaluate confirmed publication results.
 ---
 
-# Lesson publisher
+# Scene publisher
 
 Read the workspace `AGENTS.md` and `PROJECT.md`. Resolve project paths from the workspace. Use the project's delivery format, language rules and approval boundaries. If they are absent, review against the request and flag unknown requirements. Never assume public distribution rights. Publishing externally, uploading or charging customers requires explicit authorization.
 

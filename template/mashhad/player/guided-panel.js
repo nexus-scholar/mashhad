@@ -313,24 +313,24 @@
   }
   function mount(root, nav, labels, dispatch) {
     if (!root || typeof root.appendChild !== "function") {
-      throw new TypeError("StudioGuidedPanel.mount: root must be a DOM element");
+      throw new TypeError("MashhadGuidedPanel.mount: root must be a DOM element");
     }
     if (!nav || typeof nav.appendChild !== "function") {
-      throw new TypeError("StudioGuidedPanel.mount: nav must be a DOM element");
+      throw new TypeError("MashhadGuidedPanel.mount: nav must be a DOM element");
     }
     if (typeof dispatch !== "function") {
-      throw new TypeError("StudioGuidedPanel.mount: dispatch must be a function");
+      throw new TypeError("MashhadGuidedPanel.mount: dispatch must be a function");
     }
     const doc = root.ownerDocument || globalThis.document;
     if (!doc || typeof doc.createElement !== "function") {
-      throw new TypeError("StudioGuidedPanel.mount: root must belong to a document");
+      throw new TypeError("MashhadGuidedPanel.mount: root must belong to a document");
     }
     const strings = mergeLabels(labels);
     if (instances) {
       const previous = instances.get(root);
       if (previous && typeof previous.destroy === "function") previous.destroy();
     }
-    const view = createPanelView(doc, strings, `studio-guided-${++uid}`);
+    const view = createPanelView(doc, strings, `mashhad-guided-${++uid}`);
     const focus = createPanelFocus(root, view.panel, doc);
     let destroyed = false;
     let isOpen = false;
@@ -376,7 +376,7 @@
         return;
       }
       const checkpoint = checkpoints[active] ?? {};
-      const pacing = source.pacing === "presenterLed" ? "presenterLed" : "selfPaced";
+      const pacing = source.pacing === "manual" ? "manual" : "selfPaced";
       const changed = active !== lastActive;
       isOpen = true;
       view.open(
@@ -564,8 +564,8 @@
   }
   var scope = globalScope();
   if (scope) {
-    const previous = scope.StudioGuidedPanel;
-    scope.StudioGuidedPanel = {
+    const previous = scope.MashhadGuidedPanel;
+    scope.MashhadGuidedPanel = {
       ...previous && typeof previous === "object" ? previous : {},
       mount
     };

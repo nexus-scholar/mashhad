@@ -3,7 +3,7 @@
 [All guides](README.md) · [Previous: The player](player.md) · [Next: Inside the runtime](runtime.md)
 
 > [!IMPORTANT]
-> **Implemented in Studio 0.3.** The snippets on this page match the guided API in the generated `studio/player/guided.js` (source: `src/guided/`). Open the [guided triangle demo](../examples/guided.html) for working code. Continuous playback for export, audio synchronization and caption tracks remain deferred.
+> **Implemented in Mashhad 0.3.** The snippets on this page match the guided API in the generated `mashhad/player/guided.js` (source: `src/guided/`). Open the [guided triangle demo](../examples/guided.html) for working code. Continuous playback for export, audio synchronization and caption tracks remain deferred.
 
 A guided experience gives the participant control at deliberate moments. Imagine watching the triangle rise, deciding what its area will become and then moving the apex yourself. Once you finish, the animation picks up where it stopped.
 
@@ -56,7 +56,7 @@ const guided = {
   ]
 };
 
-const player = Studio.mount(root, scene, { mode: 'animation', guided });
+const player = Mashhad.mount(root, scene, { mode: 'animation', guided });
 ```
 
 Each `at` is a position in seconds. Each `kind` says how the participant can proceed. Each `prompt` is visible text. A checkpoint is required by default; set `required: false` to allow skipping in self-paced use.
@@ -170,7 +170,7 @@ scene.beginInteraction = (checkpoint, done) => {
 ```mermaid
 flowchart TD
     Experience["One authored experience"] --> Self["selfPaced"]
-    Experience --> Presenter["presenterLed"]
+    Experience --> Presenter["manual"]
     Experience -.-> Future["continuous: future option"]
     Self --> A["Complete required checkpoints"]
     Presenter --> B["Discuss, reveal or skip"]
@@ -179,7 +179,7 @@ flowchart TD
 
 Both policies stop at checkpoints during normal playback. The difference is who may proceed.
 
-| Situation | `selfPaced` | `presenterLed` |
+| Situation | `selfPaced` | `manual` |
 | --- | --- | --- |
 | A response is requested | Participant submits a choice | Presenter invites discussion |
 | The choice differs from the expected one | Retry a required response | Reveal the expected response manually |
@@ -190,7 +190,7 @@ A presenter can reveal an answer without creating a fictitious participant respo
 
 ### Let each project name its controls
 
-| Project | Self-paced label | Presenter-led label | Example interaction |
+| Project | Self-paced label | Manual label | Example interaction |
 | --- | --- | --- | --- |
 | Mathematics | Student | Classroom | Move a triangle vertex |
 | Product demonstration | Explore | Presentation | Rotate an assembly |

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مَا الْعَدَدُ التَّالِي؟</title>
+<link rel="stylesheet" href="../template/mashhad/player/player.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:clamp(16px,2vw,23px)/1.6 "Segoe UI",sans-serif;background:#f4f6fb;color:#192946}
+main{position:relative;height:100dvh}
+article{height:100%;overflow:auto;padding:12px 5vw 90px;text-align:center;display:flex;flex-direction:column;justify-content:safe center;align-items:center;gap:12px}
+h1,p{margin:0}h1{font-size:1.4em}#series{font:bold clamp(26px,5vw,60px) monospace;color:#2748a1}
+button,select{font:inherit;min-height:46px;border:1px solid #7787a4;border-radius:10px;padding:3px 14px;background:white;color:inherit}
+#next{background:#2748a1;color:white}button:disabled{opacity:.5}:focus-visible{outline:3px solid #ce6800;outline-offset:3px}
+#status{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+</style>
+<main><article>
+<bdi id="progress" dir="ltr"></bdi>
+<h1 id="question"></h1>
+<p dir="ltr" id="series"></p>
+<label id="choice">الْبِدَايَةُ <select id="start"><option>2</option><option>5</option><option>9</option></select></label>
+<div><button id="back">رُجُوعٌ</button> <button id="next"></button></div>
+<span role="status" id="status"></span>
+</article></main>
+<script src="../template/mashhad/player/player.js"></script>
+<script src="step-sequence.js"></script>
+<script>
+const el = id => document.getElementById(id);
+function startPresentation() {
+  const start = el('start');
+  const steps = stepSequence({
+    keyboardRoot:document.querySelector('main'),
+    next:el('next'), back:el('back'), progress:el('progress'), status:el('status'),
+    stages:[
+      ['مَاذَا تُلَاحِظُ؟'],
+      ['مَا الْعَدَدُ التَّالِي؟','هَلْ وَافَقَ الْعَدَدُ تَوَقُّعَكَ؟'],
+      ['أَضِفْ ثَلَاثَةً فِي كُلِّ مَرَّةٍ. مَا الْعَدَدُ التَّالِي؟']
+    ],
+    resetInputs(){ start.selectedIndex = 0; },
+    render(question,{stage,step,end}) {
+      const n = Number(start.value);
+      el('question').textContent = question;
+      el('choice').hidden = stage !== 2;
+      const series = [n,n+3,n+6];
+      if(stage===2 || end) series.push(step || end ? n+9 : '؟');
+      el('series').textContent = series.join(' · ');
+      return {action:end?'مِنَ الْبِدَايَةِ':stage===2&&!step?'نَكْشِفُ':'التَّالِي',
+        announcement:question+' '+series.join('، ')};
+    }
+  });
+  start.addEventListener('change',steps.restartStage);
+  const player = Mashhad.mount(document.querySelector('main'),{reset:steps.reset},{mode:'interactive'});
+  return () => {start.removeEventListener('change',steps.restartStage);steps.destroy();player.destroy()};
+}
+let dispose = startPresentation();
+</script>
+</html>

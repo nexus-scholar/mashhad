@@ -1,13 +1,13 @@
 import { scope } from './globals';
 import { mount } from './mount';
-import type { StudioNamespace } from './types';
+import type { MashhadNamespace } from './types';
 
-const previous: StudioNamespace =
-  scope.Studio && typeof scope.Studio === 'object' ? scope.Studio : {};
-const studio: StudioNamespace = {};
-for (const key of Object.keys(previous)) studio[key] = previous[key];
-studio.mount = mount;
-scope.Studio = studio;
+const previous: MashhadNamespace =
+  scope.Mashhad && typeof scope.Mashhad === 'object' ? scope.Mashhad : {};
+const mashhad: MashhadNamespace = {};
+for (const key of Object.keys(previous)) mashhad[key] = previous[key];
+mashhad.mount = mount;
+scope.Mashhad = mashhad;
 
 export { mount } from './mount';
 export type * from './labels';

@@ -120,7 +120,7 @@ Time   0────5───────◆───────────�
 
 Requested   5 ───────────────────────────────────► 28
 selfPaced   5 ─────►10     Complete this requirement first
-presenterLed
+manual
             5 ───────────────────────────────────► 28
 Rewind      5 ◄─────────────────────────────────── 28
 ```
@@ -187,7 +187,7 @@ For instance, a test could request a seek from 2 to 8 with an unresolved require
 | 6 | Assemble the triangle experience | Complete it in both policies |
 | 7 | Include it in generated workspaces | Move a project and run it offline |
 
-The [acceptance checks](guided-experiences.md#acceptance-checks) define the behavior to verify before treating this as a working release. All seven steps are implemented in Studio 0.3 and covered by the engine unit tests, browser checks and workspace portability tests.
+The [acceptance checks](guided-experiences.md#acceptance-checks) define the behavior to verify before treating this as a working release. All seven steps are implemented in Mashhad 0.3 and covered by the engine unit tests, browser checks and workspace portability tests.
 
 ## Future media integration
 
@@ -209,7 +209,7 @@ flowchart TD
     Stop -->|No| Next["Next playback step"]
 ```
 
-Three constraints are worth preserving: captions and narration can be switched independently; essential instructions remain visible without either; and a failed audio track must leave a usable experience. This is a future integration sketch. Studio 0.3 supplies no narration or caption engine.
+Three constraints are worth preserving: captions and narration can be switched independently; essential instructions remain visible without either; and a failed audio track must leave a usable experience. This is a future integration sketch. Mashhad 0.3 supplies no narration or caption engine.
 
 ## From one source to several formats
 
@@ -238,7 +238,7 @@ npm ci
 npm run check
 ```
 
-`npm run check` runs the type check, verifies the checked-in bundles are current and runs the `.mts` test suite. For browser checks, make Chrome available. Run `npm run test:browser` and `STUDIO_REQUIRE_BROWSER=1 npm run test:portability`. Set `STUDIO_PLAYWRIGHT` to an absolute module path if Playwright is installed elsewhere.
+`npm run check` runs the type check, verifies the checked-in bundles are current and runs the `.mts` test suite. For browser checks, make Chrome available. Run `npm run test:browser` and `MASHHAD_REQUIRE_BROWSER=1 npm run test:portability`. Set `MASHHAD_PLAYWRIGHT` to an absolute module path if Playwright is installed elsewhere.
 
 Browser simulation checks layout and input handling at several screen sizes. Test physical devices, assistive technology and real participants separately before drawing conclusions about usability.
 

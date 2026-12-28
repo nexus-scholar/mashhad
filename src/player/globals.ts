@@ -1,7 +1,7 @@
 import type {
-  StudioGuidedNamespace,
-  StudioGuidedPanelNamespace,
-  StudioNamespace
+  MashhadGuidedNamespace,
+  MashhadGuidedPanelNamespace,
+  MashhadNamespace
 } from './types';
 
 /**
@@ -9,7 +9,7 @@ import type {
  * Typed locally instead of augmenting `Window`, so the bundle never collides
  * with other scripts that declare their own globals.
  */
-export interface StudioScope {
+export interface MashhadScope {
   document?: Document;
   matchMedia?(query: string): MediaQueryList;
   requestAnimationFrame?(callback: FrameRequestCallback): number;
@@ -28,9 +28,9 @@ export interface StudioScope {
     listener: EventListenerOrEventListenerObject,
     options?: boolean | AddEventListenerOptions
   ): void;
-  Studio?: StudioNamespace;
-  StudioGuided?: StudioGuidedNamespace;
-  StudioGuidedPanel?: StudioGuidedPanelNamespace;
+  Mashhad?: MashhadNamespace;
+  MashhadGuided?: MashhadGuidedNamespace;
+  MashhadGuidedPanel?: MashhadGuidedPanelNamespace;
 }
 
-export const scope = globalThis as unknown as StudioScope;
+export const scope = globalThis as unknown as MashhadScope;

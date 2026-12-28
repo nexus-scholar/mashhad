@@ -161,7 +161,7 @@ function isSameOrInside(root, candidate) {
 }
 
 // src/cli/manifest.ts
-var VERSION = "0.5.0";
+var VERSION = "0.6.0";
 var GUIDED_VERSION = "0.3.0";
 var LEGACY_VERSION = "0.2.0";
 var LEGACY_FILES = [
@@ -184,15 +184,37 @@ var GUIDED_FILES = [
   "studio/player/guided.css"
 ];
 var GUIDED_SNAPSHOT_FILES = [...LEGACY_FILES, ...GUIDED_FILES];
-var TEMPLATE_FILES = [
+var STUDIO_FILES = [
   ...GUIDED_SNAPSHOT_FILES,
   "studio/player/README.md",
   "studio/examples/interactive.html",
   "studio/examples/animation.html",
   "studio/examples/guided.html"
 ];
+var TEMPLATE_FILES = [
+  "mashhad/player/player.css",
+  "mashhad/player/player.js",
+  "AGENTS.md",
+  "PROJECT.md",
+  "README.md",
+  "docs/STATE.md",
+  ".gitignore",
+  ".opencode/agents/scene-designer.md",
+  ".opencode/skills/asset-builder/SKILL.md",
+  ".opencode/skills/scene-publisher/SKILL.md",
+  ".opencode/skills/project-setup/SKILL.md",
+  ".opencode/skills/story-planner/SKILL.md",
+  "mashhad/player/guided.js",
+  "mashhad/player/guided-panel.js",
+  "mashhad/player/guided.css",
+  "mashhad/player/README.md",
+  "mashhad/examples/interactive.html",
+  "mashhad/examples/animation.html",
+  "mashhad/examples/guided.html"
+];
 var SNAPSHOTS = /* @__PURE__ */ new Map([
   [VERSION, TEMPLATE_FILES],
+  ["0.5.0", STUDIO_FILES],
   ["0.4.0", GUIDED_SNAPSHOT_FILES],
   [GUIDED_VERSION, GUIDED_SNAPSHOT_FILES],
   [LEGACY_VERSION, LEGACY_FILES]
@@ -204,8 +226,8 @@ function sameFileSet(files, expected) {
 // src/cli/paths.ts
 import path2 from "node:path";
 import { fileURLToPath } from "node:url";
-var STUDIO_DIR = path2.dirname(fileURLToPath(import.meta.url));
-var TEMPLATE_DIR = path2.join(STUDIO_DIR, "template");
+var MASHHAD_DIR = path2.dirname(fileURLToPath(import.meta.url));
+var TEMPLATE_DIR = path2.join(MASHHAD_DIR, "template");
 
 // src/cli/template.ts
 var TEMPLATE_FIELDS = ["title", "language", "audience", "subject"];
@@ -250,18 +272,18 @@ async function initGit(cwd) {
     fail(`Failed to initialise Git repository${detail ? `: ${detail}` : ""}`);
   }
 }
-async function assertOutsideStudio(parentDir, targetDir) {
-  const refuse = () => fail("Refusing to create a project inside the studio repository");
-  if (isSameOrInside(STUDIO_DIR, parentDir) || isSameOrInside(STUDIO_DIR, targetDir)) {
+async function assertOutsideMashhad(parentDir, targetDir) {
+  const refuse = () => fail("Refusing to create a project inside the mashhad repository");
+  if (isSameOrInside(MASHHAD_DIR, parentDir) || isSameOrInside(MASHHAD_DIR, targetDir)) {
     refuse();
   }
   try {
-    const [studioReal, parentReal] = await Promise.all([
-      realpath(STUDIO_DIR),
+    const [mashhadReal, parentReal] = await Promise.all([
+      realpath(MASHHAD_DIR),
       realpath(parentDir)
     ]);
     const targetReal = path3.join(parentReal, path3.basename(targetDir));
-    if (isSameOrInside(studioReal, parentReal) || isSameOrInside(studioReal, targetReal)) {
+    if (isSameOrInside(mashhadReal, parentReal) || isSameOrInside(mashhadReal, targetReal)) {
       refuse();
     }
   } catch (error) {
@@ -283,7 +305,7 @@ async function createProject(options) {
   if (!parentStat) fail(`Parent folder does not exist: ${parentDir}`);
   if (!parentStat.isDirectory()) fail(`Parent is not a folder: ${parentDir}`);
   const targetDir = path3.join(parentDir, name);
-  await assertOutsideStudio(parentDir, targetDir);
+  await assertOutsideMashhad(parentDir, targetDir);
   if (await statOrNull(targetDir, lstat)) {
     fail(`Destination already exists: ${targetDir}`);
   }
@@ -300,15 +322,15 @@ async function createProject(options) {
   let stagingDir = null;
   let claimed = false;
   try {
-    stagingDir = await mkdtemp(path3.join(parentDir, ".studio-staging-"));
+    stagingDir = await mkdtemp(path3.join(parentDir, ".mashhad-staging-"));
     for (const rel of TEMPLATE_FILES) {
       await copyTemplateFile(rel, stagingDir, fields);
     }
-    await mkdir(path3.join(stagingDir, "studio"), { recursive: true });
+    await mkdir(path3.join(stagingDir, "mashhad"), { recursive: true });
     await mkdir(path3.join(stagingDir, "assets"), { recursive: true });
     await mkdir(path3.join(stagingDir, "content"), { recursive: true });
     await writeFile(
-      path3.join(stagingDir, "studio", "version.json"),
+      path3.join(stagingDir, "mashhad", "version.json"),
       `${JSON.stringify({ version: VERSION, files: [...TEMPLATE_FILES] }, null, 2)}
 `,
       "utf8"
@@ -355,33 +377,30 @@ function stringArray(value) {
   }
   return result;
 }
-async function checkVersionFile(root, problems) {
-  const versionPath = path4.join(root, "studio", "version.json");
+async function checkVersionFile(root, versionRel, problems) {
+  const versionPath = path4.join(root, versionRel);
   let parsed;
   try {
     parsed = JSON.parse(await readFile2(versionPath, "utf8"));
   } catch {
-    problems.push("Invalid: studio/version.json (invalid JSON)");
+    problems.push(`Invalid: ${versionRel} (invalid JSON)`);
     return null;
   }
   if (!isRecord(parsed)) {
-    problems.push("Invalid: studio/version.json (expected an object)");
+    problems.push(`Invalid: ${versionRel} (expected an object)`);
     return null;
   }
   const version = parsed["version"];
-  const expectedVersions = [...SNAPSHOTS.keys()].join(" or ");
-  if (typeof version !== "string") {
-    problems.push(`Invalid: studio/version.json (expected version ${expectedVersions})`);
-    return null;
-  }
-  const expected = SNAPSHOTS.get(version);
+  const legacy = versionRel === "studio/version.json";
+  const versions = [...SNAPSHOTS.keys()].filter((v) => v !== VERSION === legacy);
+  const expected = typeof version === "string" && versions.includes(version) ? SNAPSHOTS.get(version) : void 0;
   if (expected === void 0) {
-    problems.push(`Invalid: studio/version.json (expected version ${expectedVersions})`);
+    problems.push(`Invalid: ${versionRel} (expected version ${versions.join(" or ")})`);
     return null;
   }
   const files = stringArray(parsed["files"]);
   if (files === null) {
-    problems.push("Invalid: studio/version.json (files must be an array of strings)");
+    problems.push(`Invalid: ${versionRel} (files must be an array of strings)`);
     return expected;
   }
   if (!sameFileSet(files, expected)) {
@@ -392,7 +411,7 @@ async function checkVersionFile(root, problems) {
       extra.length > 0 ? `unexpected: ${extra.join(", ")}` : ""
     ].filter(Boolean).join("; ");
     problems.push(
-      `Invalid: studio/version.json (${version} files must match the snapshot${detail ? `: ${detail}` : ""})`
+      `Invalid: ${versionRel} (${version} files must match the snapshot${detail ? `: ${detail}` : ""})`
     );
   }
   return expected;
@@ -426,7 +445,7 @@ async function doctor(targetArg) {
       if (!dirStat) problems.push(`Missing: ${rel}/`);
       else if (!dirStat.isDirectory()) problems.push(`Invalid: ${rel}/ (expected a folder)`);
     }
-    const versionRel = "studio/version.json";
+    const versionRel = !await statOrNull(path4.join(root, "mashhad")) && await statOrNull(path4.join(root, "studio", "version.json")) ? "studio/version.json" : "mashhad/version.json";
     const versionStat = await statOrNull(path4.join(root, ...versionRel.split("/")));
     let requiredFiles = TEMPLATE_FILES;
     if (!versionStat) {
@@ -434,7 +453,7 @@ async function doctor(targetArg) {
     } else if (!versionStat.isFile()) {
       problems.push(`Invalid: ${versionRel} (expected a file)`);
     } else {
-      const snapshot = await checkVersionFile(root, problems);
+      const snapshot = await checkVersionFile(root, versionRel, problems);
       if (snapshot) requiredFiles = snapshot;
     }
     const fileStats = /* @__PURE__ */ new Map();
@@ -453,15 +472,15 @@ async function doctor(targetArg) {
     console.log(`Doctor failed: ${problems.length} problem(s) found in ${root}`);
     process.exitCode = 1;
   } else {
-    console.log(`OK: ${root} is a valid studio project`);
+    console.log(`OK: ${root} is a valid mashhad project`);
   }
 }
 
 // src/cli/help.ts
 var HELP = `Usage:
-  node studio.mjs create <name> [--parent <path>] [--git] [--title <text>] [--language <text>] [--audience <text>] [--subject <text>]
-  node studio.mjs doctor [path]
-  node studio.mjs --help
+  node mashhad.mjs create <name> [--parent <path>] [--git] [--title <text>] [--language <text>] [--audience <text>] [--subject <text>]
+  node mashhad.mjs doctor [path]
+  node mashhad.mjs --help
 
 Commands:
   create <name>   Create a project folder from template/

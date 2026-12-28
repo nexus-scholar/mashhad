@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { statOrNull } from './fs-utils.ts';
-import { SNAPSHOTS, TEMPLATE_FILES, sameFileSet } from './manifest.ts';
+import { SNAPSHOTS, TEMPLATE_FILES, VERSION, sameFileSet } from './manifest.ts';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -23,39 +23,38 @@ function stringArray(value: unknown): string[] | null {
   return result;
 }
 
-// Validates studio/version.json against a known snapshot and returns the file
+// Validates mashhad/version.json against a known snapshot and returns the file
 // list expected on disk, or null when no snapshot applies. Unknown versions
 // and mismatched file lists are reported in problems.
 async function checkVersionFile(
   root: string,
+  versionRel: string,
   problems: string[],
 ): Promise<readonly string[] | null> {
-  const versionPath = path.join(root, 'studio', 'version.json');
+  const versionPath = path.join(root, versionRel);
   let parsed: unknown;
   try {
     parsed = JSON.parse(await readFile(versionPath, 'utf8'));
   } catch {
-    problems.push('Invalid: studio/version.json (invalid JSON)');
+    problems.push(`Invalid: ${versionRel} (invalid JSON)`);
     return null;
   }
   if (!isRecord(parsed)) {
-    problems.push('Invalid: studio/version.json (expected an object)');
+    problems.push(`Invalid: ${versionRel} (expected an object)`);
     return null;
   }
   const version = parsed['version'];
-  const expectedVersions = [...SNAPSHOTS.keys()].join(' or ');
-  if (typeof version !== 'string') {
-    problems.push(`Invalid: studio/version.json (expected version ${expectedVersions})`);
-    return null;
-  }
-  const expected = SNAPSHOTS.get(version);
+  const legacy = versionRel === 'studio/version.json';
+  const versions = [...SNAPSHOTS.keys()].filter(v => (v !== VERSION) === legacy);
+  const expected = typeof version === 'string' && versions.includes(version)
+    ? SNAPSHOTS.get(version) : undefined;
   if (expected === undefined) {
-    problems.push(`Invalid: studio/version.json (expected version ${expectedVersions})`);
+    problems.push(`Invalid: ${versionRel} (expected version ${versions.join(' or ')})`);
     return null;
   }
   const files = stringArray(parsed['files']);
   if (files === null) {
-    problems.push('Invalid: studio/version.json (files must be an array of strings)');
+    problems.push(`Invalid: ${versionRel} (files must be an array of strings)`);
     return expected;
   }
   if (!sameFileSet(files, expected)) {
@@ -66,7 +65,7 @@ async function checkVersionFile(
       extra.length > 0 ? `unexpected: ${extra.join(', ')}` : '',
     ].filter(Boolean).join('; ');
     problems.push(
-      `Invalid: studio/version.json (${version} files must match the snapshot${detail ? `: ${detail}` : ''})`,
+      `Invalid: ${versionRel} (${version} files must match the snapshot${detail ? `: ${detail}` : ''})`,
     );
   }
   return expected;
@@ -102,7 +101,9 @@ export async function doctor(targetArg?: string | null): Promise<void> {
       if (!dirStat) problems.push(`Missing: ${rel}/`);
       else if (!dirStat.isDirectory()) problems.push(`Invalid: ${rel}/ (expected a folder)`);
     }
-    const versionRel = 'studio/version.json';
+    const versionRel = !await statOrNull(path.join(root, 'mashhad')) &&
+      await statOrNull(path.join(root, 'studio', 'version.json'))
+      ? 'studio/version.json' : 'mashhad/version.json';
     const versionStat = await statOrNull(path.join(root, ...versionRel.split('/')));
     let requiredFiles: readonly string[] = TEMPLATE_FILES;
     if (!versionStat) {
@@ -110,7 +111,7 @@ export async function doctor(targetArg?: string | null): Promise<void> {
     } else if (!versionStat.isFile()) {
       problems.push(`Invalid: ${versionRel} (expected a file)`);
     } else {
-      const snapshot = await checkVersionFile(root, problems);
+      const snapshot = await checkVersionFile(root, versionRel, problems);
       if (snapshot) requiredFiles = snapshot;
     }
     const fileStats = new Map<string, Stats | null>();
@@ -130,6 +131,6 @@ export async function doctor(targetArg?: string | null): Promise<void> {
     console.log(`Doctor failed: ${problems.length} problem(s) found in ${root}`);
     process.exitCode = 1;
   } else {
-    console.log(`OK: ${root} is a valid studio project`);
+    console.log(`OK: ${root} is a valid mashhad project`);
   }
 }

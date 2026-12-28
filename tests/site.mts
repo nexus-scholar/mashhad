@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import { access } from 'node:fs/promises';
+import { chromium } from 'playwright-core';
+import { launchChromium, openPage } from './browser-harness.mts';
+
+const root = new URL('../build/site/', import.meta.url);
+const browser = await launchChromium(chromium);
+try {
+  for (const width of [360, 1440]) {
+    const { page, errors } = await openPage(browser, { viewport: { width, height: 900 } });
+    page.on('requestfailed', request => errors.push(request.url()));
+    await page.goto(new URL('index.html', root).href);
+    await page.evaluate(async () => { await document.fonts.ready; });
+    assert.equal(await page.locator('html').getAttribute('lang'), 'ar');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    const links = await page.locator('a[href]').evaluateAll(nodes =>
+      nodes.map(node => (node as HTMLAnchorElement).href));
+    for (const href of links) {
+      if (!href.startsWith('file:')) continue;
+      assert.ok(href.startsWith(root.href), `Link outside Pages artifact: ${href}`);
+      await access(new URL(href));
+    }
+    await page.locator('#language').click();
+    await page.locator('html[lang="en"][dir="ltr"]').waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    await page.locator('#language').click();
+    await page.locator('html[lang="ar"][dir="rtl"]').waitFor();
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+  for (const scene of ['interactive', 'animation', 'guided', 'navigation', 'step-sequence']) {
+    const { page, errors } = await openPage(browser);
+    page.on('requestfailed', request => errors.push(request.url()));
+    await page.goto(new URL(`examples/${scene}.html`, root).href);
+    assert.equal(await page.evaluate(() => typeof window.Mashhad?.mount), 'function');
+    assert.deepEqual(errors, [], scene);
+    await page.close();
+  }
+  console.log('Checked the offline Pages artifact and five playable scenes.');
+} finally {
+  await browser.close();
+}

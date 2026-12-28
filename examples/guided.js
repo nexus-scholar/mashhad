@@ -229,16 +229,16 @@
     };
   }
 
-  // src/examples/studio.ts
-  function studioMount() {
-    const mount = Studio?.mount;
+  // src/examples/mashhad.ts
+  function mashhadMount() {
+    const mount = Mashhad?.mount;
     if (typeof mount !== "function") {
-      throw new Error("The Studio player script must load before this example");
+      throw new Error("The Mashhad player script must load before this example");
     }
     return mount;
   }
   function mountPlayer(root, scene, options) {
-    return studioMount()(root, scene, options);
+    return mashhadMount()(root, scene, options);
   }
   function isGuidedPlayer(player) {
     return typeof player.replay === "function" && typeof player.retry === "function" && typeof player.setPacing === "function" && typeof player.submit === "function" && typeof player.reveal === "function" && typeof player.complete === "function" && typeof player.continue === "function" && typeof player.pacing === "string";
@@ -256,7 +256,7 @@
 
   // src/examples/guided.ts
   function isPacing(value) {
-    return value === "selfPaced" || value === "presenterLed";
+    return value === "selfPaced" || value === "manual";
   }
   function readTriangleElements() {
     return {
@@ -296,7 +296,7 @@
     pacing.addEventListener("change", () => {
       if (isPacing(pacing.value)) player?.setPacing(pacing.value);
       if (player) pacing.value = player.pacing;
-      elements.status.textContent = `Pacing: ${pacing.value === "presenterLed" ? "Presenter-led" : "Self-paced"}.`;
+      elements.status.textContent = `Pacing: ${pacing.value === "manual" ? "Manual" : "Self-paced"}.`;
     });
     return player;
   }

@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright-core';
+import {launchChromium,openPage} from './browser-harness.mts';
+
+const browser=await launchChromium(chromium);
+try {
+  for(const [width,height] of [[1366,768],[640,360],[320,640]]) {
+    const {page,errors}=await openPage(browser,{viewport:{width,height},hasTouch:true});
+    page.setDefaultTimeout(3500);
+    await page.goto(new URL('../examples/step-sequence.html',import.meta.url).href);
+    const next=page.locator('#next'),back=page.locator('#back'),start=page.locator('#start');
+    const check=async(stage:number,value:string)=>{
+      assert.equal(await page.innerText('#progress'),`${stage} / 3`);
+      assert.equal(await page.innerText('#series'),value);
+      assert.equal(await page.locator('article').evaluate(e=>e.scrollWidth>e.clientWidth),false);
+    };
+    await check(1,'2 · 5 · 8');
+    const key=(k:string)=>page.keyboard.press(k);
+    await key('ArrowLeft');
+    await key('Shift+ArrowRight');
+    await check(1,'2 · 5 · 8');
+    await page.keyboard.down('ArrowRight');
+    await page.keyboard.down('ArrowRight');
+    await page.keyboard.up('ArrowRight');
+    await check(2,'2 · 5 · 8 · ؟');
+    await key('ArrowDown');
+    await check(2,'2 · 5 · 8 · 11');
+    await start.press('ArrowDown');
+    await check(2,'5 · 8 · 11 · ؟');
+    await start.press('Home');
+    await next.focus();
+    await key('PageDown');
+    await check(2,'2 · 5 · 8 · 11');
+    await key('PageUp');
+    await check(2,'2 · 5 · 8 · ؟');
+    await key('ArrowUp');
+    await check(1,'2 · 5 · 8');
+    await next.press('Enter');
+    await check(2,'2 · 5 · 8 · ؟');
+    await next.tap();
+    await check(2,'2 · 5 · 8 · 11');
+    await start.press('End');
+    await check(2,'9 · 12 · 15 · ؟');
+    assert(!(await page.innerText('#status')).includes('18'));
+    await next.press('Space');
+    await next.tap();
+    await check(3,'9 · 12 · 15 · 18');
+    await back.tap();
+    await check(2,'9 · 12 · 15 · 18');
+    await back.tap();
+    await check(2,'9 · 12 · 15 · ؟');
+    await back.press('Enter');
+    assert(await next.evaluate(e=>e===document.activeElement));
+    await next.click();
+    await page.locator('[data-action=reset]').evaluate(e=>(e as HTMLElement).click());
+    await check(1,'2 · 5 · 8');
+    await page.evaluate('dispose(); dispose=startPresentation()');
+    assert.equal(await page.locator('.mashhad-controls').count(),1);
+    for(let i=0;i<4;i++)await next.click();
+    await check(1,'2 · 5 · 8');
+    await page.evaluate('dispose()');
+    await key('ArrowRight');
+    await check(1,'2 · 5 · 8');
+    await next.click();
+    await check(1,'2 · 5 · 8');
+    assert.deepEqual(errors,[]);
+    await page.close();
+    console.log('Passed',width,height);
+  }
+} finally {await browser.close()}

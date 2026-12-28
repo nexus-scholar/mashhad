@@ -7,7 +7,7 @@
  */
 import type { InteractiveScene, Player } from '../player';
 import { queryRequired } from './dom';
-import { mountPlayer, publishPlayer } from './studio';
+import { mountPlayer, publishPlayer } from './mashhad';
 
 const HOME = { x: 50, y: 50 } as const;
 const ARROW_STEP = 2;

@@ -1,7 +1,7 @@
 // Guided-experience browser checks: panel behaviour, retry, presenter reveal,
 // phone clearance, touch completion and stale interaction completions.
 // Run with: node tests/guided-browser.mts (after installing Playwright or
-// setting STUDIO_PLAYWRIGHT).
+// setting MASHHAD_PLAYWRIGHT).
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import type { Page } from 'playwright-core';
@@ -20,7 +20,7 @@ import {
 const playwright = await loadPlaywright();
 if (!playwright) {
   throw new Error(
-    'Playwright is unavailable: install it or set STUDIO_PLAYWRIGHT',
+    'Playwright is unavailable: install it or set MASHHAD_PLAYWRIGHT',
   );
 }
 const output = await screenshotDir('guided');
@@ -56,7 +56,7 @@ async function seek(page: Page, seconds: number): Promise<void> {
 
 async function setPacing(
   page: Page,
-  value: 'selfPaced' | 'presenterLed',
+  value: 'selfPaced' | 'manual',
 ): Promise<void> {
   await page.evaluate((pacing) => {
     const host = document.querySelector('#pacing');
@@ -180,8 +180,8 @@ async function checkGuidedPath(): Promise<void> {
     await action(page, 'continue').click();
     await seek(page, 4);
     await panelOf(page).waitFor();
-    await setPacing(page, 'presenterLed');
-    assert.equal(await panelOf(page).getAttribute('data-pacing'), 'presenterLed');
+    await setPacing(page, 'manual');
+    assert.equal(await panelOf(page).getAttribute('data-pacing'), 'manual');
     assert(await action(page, 'reveal').isVisible());
     await action(page, 'reveal').click();
     assert.equal(await page.locator('[data-guided-option]:checked').count(), 0);
@@ -282,19 +282,19 @@ async function checkStaleInteraction(): Promise<void> {
     await page.setContent('<!doctype html><main id="stage"></main>');
     await page.addScriptTag({
       path: fileURLToPath(
-        new URL('../template/studio/player/guided.js', import.meta.url),
+        new URL('../template/mashhad/player/guided.js', import.meta.url),
       ),
     });
     await page.addScriptTag({
       path: fileURLToPath(
-        new URL('../template/studio/player/player.js', import.meta.url),
+        new URL('../template/mashhad/player/player.js', import.meta.url),
       ),
     });
     const result = await page.evaluate(() => {
       const done: Array<() => void> = [];
       const stage = document.querySelector('#stage');
       if (!stage) throw new Error('#stage is missing');
-      const player = Studio.mount(
+      const player = Mashhad.mount(
         stage,
         {
           duration: 10,
@@ -356,7 +356,7 @@ async function checkInvalidGuidedRemount(): Promise<void> {
       const stage = document.querySelector('#stage');
       if (!stage) throw new Error('#stage is missing');
       try {
-        Studio.mount(
+        Mashhad.mount(
           stage,
           { duration: 10, draw() {} },
           { mode: 'animation', guided: { checkpoints: 'bad' as unknown as unknown[] } },
@@ -398,7 +398,7 @@ async function checkIframePanel(): Promise<void> {
       child.body.innerHTML = '<main id="iframe-stage" style="width:800px;height:600px"></main>';
       const stage = child.getElementById('iframe-stage');
       if (!stage) throw new Error('missing iframe stage');
-      const player = Studio.mount(
+      const player = Mashhad.mount(
         stage,
         {
           duration: 10,
@@ -471,7 +471,7 @@ async function checkTemplateGuided(
   height: number,
   touch: boolean,
 ): Promise<void> {
-  const source = new URL('../template/studio/examples/guided.html', import.meta.url);
+  const source = new URL('../template/mashhad/examples/guided.html', import.meta.url);
   const { page, errors } = await openPage(browser, {
     viewport: { width, height },
     hasTouch: touch,

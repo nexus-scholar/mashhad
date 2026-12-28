@@ -1,6 +1,6 @@
 # 2. Understand the player
 
-[All guides](README.md) · [Previous: Your first scene](first-scene.md) · **Studio 0.5**
+[All guides](README.md) · [Previous: Your first scene](first-scene.md) · **Mashhad 0.6**
 
 When you press the right arrow, should the animation jump forward five seconds, or should the selected point move a little to the right? Both are useful. The answer depends on **who owns the input**.
 
@@ -10,7 +10,7 @@ The **player** manages time, transport controls, fullscreen and motion preferenc
 
 ```mermaid
 flowchart TD
-    Person["Participant"] -->|Play, seek, reset| Player["Studio player"]
+    Person["Participant"] -->|Play, seek, reset| Player["Mashhad player"]
     Person -->|Drag or select| Scene["Scene"]
     Player -->|Time and motion preference| Scene
     Player -->|Resize or reset| Scene
@@ -63,7 +63,7 @@ button.addEventListener('click', () => {
   render();
 });
 
-window.player = Studio.mount(document.querySelector('#stage'), {
+window.player = Mashhad.mount(document.querySelector('#stage'), {
   reset() {
     count = 0;
     render();
@@ -135,19 +135,19 @@ This is a picture of responsibilities, from the participant down to the data. On
  └─────────────────────────────────────────┘
 ```
 
-For example, the triangle's height drives both the picture and the area label. That label belongs to the scene. An optional transcription of a spoken explanation would belong to a caption layer. Studio leaves captions to the project.
+For example, the triangle's height drives both the picture and the area label. That label belongs to the scene. An optional transcription of a spoken explanation would belong to a caption layer. Mashhad leaves captions to the project.
 
 ## Player reference
 
 ```js
-const player = Studio.mount(root, scene, {
+const player = Mashhad.mount(root, scene, {
   mode: 'animation',
   motion: 'auto',
   labels: { play: 'Play', reset: 'Start over' }
 });
 ```
 
-`root` is the stage element. Give it a size and a positioning context. Load the stylesheet and classic script before calling `mount`. For guided experiences, also load `guided.css`, `guided.js` and `guided-panel.js` before `player.js`. Use explicit `mode` values for clarity. `player.js`, `guided.js` and `guided-panel.js` are portable classic scripts generated from the TypeScript sources in `src/player/` and `src/guided/`. A project workspace ships them as-is; in the Studio repository, edit the TypeScript and run `npm run build`.
+`root` is the stage element. Give it a size and a positioning context. Load the stylesheet and classic script before calling `mount`. For guided experiences, also load `guided.css`, `guided.js` and `guided-panel.js` before `player.js`. Use explicit `mode` values for clarity. `player.js`, `guided.js` and `guided-panel.js` are portable classic scripts generated from the TypeScript sources in `src/player/` and `src/guided/`. A project workspace ships them as-is; in the Mashhad repository, edit the TypeScript and run `npm run build`.
 
 | Scene member | When to supply it |
 | --- | --- |
@@ -191,5 +191,56 @@ Focused controls keep their own keys. A scene that handles a navigation key shou
 | A point drifts away from the pointer after resizing | Convert viewport coordinates into the scene's coordinate system using the current bounds or SVG transform. |
 | The scene still moves while paused | Check for an independent timer, CSS animation or simulation loop. |
 | Fullscreen works on one device only | Test a user-initiated click and check browser and embedding permissions. |
+
+## Optional interactive navigation
+
+Interactive scenes can opt into Mashhad's previous/next controls and centered
+counter. The scene remains the source of truth: `navigation.getState()` returns
+`{ current, total, canPrevious, canNext, previousLabel?, nextLabel?, progressLabel? }`.
+Use one-based `current` for a conventional counter; Mashhad displays the numbers
+as supplied. `previous()` and `next()` perform the scene actions. The optional
+labels are refreshed on every update, allowing language or context to change.
+Absent button labels fall back to `labels.previous` and `labels.next` (English
+by default); `progressLabel` supplies the counter's accessible name.
+
+```js
+let index = 0, player;
+function render() {
+  // Update the scene here.
+  player?.updateNavigation();
+}
+player = Mashhad.mount(stage, { reset() { index = 0; render(); } }, {
+  mode: 'interactive',
+  navigation: {
+    getState: () => ({
+      current: index + 1, total: items.length,
+      canPrevious: index > 0, canNext: index < items.length - 1,
+      progressLabel: `Step ${index + 1} of ${items.length}`
+    }),
+    previous() { index--; render(); },
+    next() { index++; render(); }
+  }
+});
+render();
+```
+
+Call `player.updateNavigation()` after **any** scene state or label change,
+including changes outside navigation callbacks. Reset already refreshes after
+`scene.reset()`. The optional method exists only on navigation mounts and is a
+no-op after destroy. Buttons are disabled according to the state; if an update
+disables the focused button, focus returns to the stage. Left/Right arrow keys
+invoke previous/next while the stage or player controls have focus, but never
+intercept scene inputs, buttons, editable content, modifiers or composing keys.
+Arrows mean previous/next regardless of text direction. Reset and fullscreen
+remain available. Navigation requires interactive mode and all three functions;
+invalid configuration throws before replacing an existing mount. See
+[`examples/navigation.html`](../examples/navigation.html).
+
+For custom controls with several reveals per stage, see the standalone
+[step sequence](../examples/step-sequence.html). Its `stepSequence` helper
+accepts an array of stages, each containing one or more views. `render`
+returns an action label, an announcement and an optional `blocked` flag.
+Call `refresh()` after input changes or `destroy()` to remove listeners.
+Use one keyboard handler per stage to avoid advancing twice.
 
 [Next: Design a guided experience →](checkpoints.md)

@@ -21,7 +21,7 @@ export function isInteger(value: unknown): value is number {
 }
 
 export function isPacing(value: unknown): value is Pacing {
-  return value === 'selfPaced' || value === 'presenterLed';
+  return value === 'selfPaced' || value === 'manual';
 }
 
 function isCheckpointKind(value: unknown): value is 'pause' | 'response' | 'interaction' {
@@ -63,23 +63,23 @@ export interface ValidatedExperience {
 
 function validateCheckpoint(value: unknown, index: number, duration: number): ValidatedCheckpoint {
   if (!isObject(value)) {
-    throw new TypeError(`StudioGuided.create: checkpoint ${index} must be an object`);
+    throw new TypeError(`MashhadGuided.create: checkpoint ${index} must be an object`);
   }
   const at = value.at;
   if (!isFiniteNumber(at) || at < 0 || at > duration) {
-    throw new TypeError(`StudioGuided.create: checkpoint ${index} needs a finite at between 0 and duration`);
+    throw new TypeError(`MashhadGuided.create: checkpoint ${index} needs a finite at between 0 and duration`);
   }
   const kind = value.kind;
   if (!isCheckpointKind(kind)) {
-    throw new TypeError(`StudioGuided.create: checkpoint ${index} has an unsupported kind`);
+    throw new TypeError(`MashhadGuided.create: checkpoint ${index} has an unsupported kind`);
   }
   const prompt = value.prompt;
   if (typeof prompt !== 'string') {
-    throw new TypeError(`StudioGuided.create: checkpoint ${index} needs a plain-text prompt`);
+    throw new TypeError(`MashhadGuided.create: checkpoint ${index} needs a plain-text prompt`);
   }
   const required = value.required;
   if (required !== undefined && typeof required !== 'boolean') {
-    throw new TypeError(`StudioGuided.create: checkpoint ${index} required must be a boolean`);
+    throw new TypeError(`MashhadGuided.create: checkpoint ${index} required must be a boolean`);
   }
 
   const explain = typeof value.explain === 'string' ? value.explain : undefined;
@@ -95,19 +95,19 @@ function validateCheckpoint(value: unknown, index: number, duration: number): Va
   if (kind === 'response') {
     const rawOptions = value.options;
     if (!Array.isArray(rawOptions) || rawOptions.length < 2) {
-      throw new TypeError(`StudioGuided.create: response ${index} needs at least two options`);
+      throw new TypeError(`MashhadGuided.create: response ${index} needs at least two options`);
     }
     const entries: readonly unknown[] = rawOptions;
     const options: string[] = [];
     for (const option of entries) {
       if (typeof option !== 'string') {
-        throw new TypeError(`StudioGuided.create: response ${index} options must be text`);
+        throw new TypeError(`MashhadGuided.create: response ${index} options must be text`);
       }
       options.push(option);
     }
     const expectedIndex = value.expectedIndex;
     if (!isInteger(expectedIndex) || expectedIndex < 0 || expectedIndex >= options.length) {
-      throw new TypeError(`StudioGuided.create: response ${index} needs a valid expectedIndex`);
+      throw new TypeError(`MashhadGuided.create: response ${index} needs a valid expectedIndex`);
     }
     return { ...shared, kind: 'response', options, expectedIndex };
   }
@@ -118,22 +118,22 @@ function validateCheckpoint(value: unknown, index: number, duration: number): Va
 /** Validate a guided config and copy every documented author field. */
 export function validateExperience(config: unknown, duration: unknown): ValidatedExperience {
   if (!isObject(config)) {
-    throw new TypeError('StudioGuided.create: config must be an object');
+    throw new TypeError('MashhadGuided.create: config must be an object');
   }
   if (!isFiniteNumber(duration) || duration <= 0) {
-    throw new TypeError('StudioGuided.create: duration must be a positive finite number');
+    throw new TypeError('MashhadGuided.create: duration must be a positive finite number');
   }
 
   const rawPacing = config.pacing;
   const pacing = rawPacing === undefined || rawPacing === null ? 'selfPaced' : rawPacing;
   if (!isPacing(pacing)) {
-    throw new TypeError(`StudioGuided.create: unsupported pacing "${String(pacing)}"`);
+    throw new TypeError(`MashhadGuided.create: unsupported pacing "${String(pacing)}"`);
   }
 
   const rawCheckpoints = config.checkpoints;
   const input = rawCheckpoints === undefined || rawCheckpoints === null ? [] : rawCheckpoints;
   if (!Array.isArray(input)) {
-    throw new TypeError('StudioGuided.create: checkpoints must be an array');
+    throw new TypeError('MashhadGuided.create: checkpoints must be an array');
   }
   const entries: readonly unknown[] = input;
 

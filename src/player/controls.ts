@@ -1,6 +1,6 @@
 import { addListener, containsNode, closestSafe, isFullscreen, removeListener } from './dom';
 import { scope } from './globals';
-import type { MotionMode, PlayerMode } from './types';
+import type { InteractiveNavigation, MotionMode, PlayerMode } from './types';
 import { formatTime } from './util';
 
 const HIDE_DELAY_MS = 2000;
@@ -33,6 +33,7 @@ export interface ControlEnvironment {
   labels: Record<string, string>;
   mode: PlayerMode;
   actions: ControlActions;
+  navigation?: InteractiveNavigation;
   /** True while playback is running without a guided checkpoint open. */
   canAutoHide(): boolean;
 }
@@ -58,18 +59,18 @@ export function createControls(env: ControlEnvironment): Controls {
   function createButton(action: string, label: string, icon: string): ButtonParts {
     const button = doc.createElement('button');
     button.type = 'button';
-    button.className = 'studio-button';
+    button.className = 'mashhad-button';
     button.setAttribute('data-action', action);
     button.setAttribute('aria-label', label);
     button.title = label;
 
     const iconEl = doc.createElement('span');
-    iconEl.className = 'studio-icon';
+    iconEl.className = 'mashhad-icon';
     iconEl.setAttribute('aria-hidden', 'true');
     iconEl.textContent = icon;
 
     const textEl = doc.createElement('span');
-    textEl.className = 'studio-sr-only';
+    textEl.className = 'mashhad-sr-only';
     textEl.textContent = label;
 
     button.appendChild(iconEl);
@@ -90,7 +91,7 @@ export function createControls(env: ControlEnvironment): Controls {
   }
 
   const nav = doc.createElement('nav');
-  nav.className = 'studio-controls';
+  nav.className = 'mashhad-controls';
   nav.setAttribute('data-hidden', 'false');
   nav.setAttribute('aria-label', labels.controls);
   nav.setAttribute('data-mode', mode);
@@ -102,6 +103,15 @@ export function createControls(env: ControlEnvironment): Controls {
   let motionParts: ButtonParts | null = null;
   const resetParts = createButton('reset', labels.reset, '↺');
   const fullscreenParts = createButton('fullscreen', labels.fullscreen, '⤢');
+  const previousParts = env.navigation ? createButton('previous', labels.previous, '←') : null;
+  const nextParts = env.navigation ? createButton('next', labels.next, '→') : null;
+  const progress = env.navigation ? doc.createElement('span') : null;
+  if (progress) {
+    nav.setAttribute('data-navigation', 'true');
+    progress.className = 'mashhad-progress';
+    progress.setAttribute('aria-live', 'polite');
+    progress.setAttribute('aria-atomic', 'true');
+  }
 
   if (mode === 'animation') {
     playParts = createButton('play', labels.play, '▶');
@@ -109,7 +119,7 @@ export function createControls(env: ControlEnvironment): Controls {
 
     seekInput = doc.createElement('input');
     seekInput.type = 'range';
-    seekInput.className = 'studio-seek';
+    seekInput.className = 'mashhad-seek';
     seekInput.setAttribute('data-action', 'seek');
     seekInput.min = '0';
     seekInput.max = '0';
@@ -118,7 +128,7 @@ export function createControls(env: ControlEnvironment): Controls {
     seekInput.setAttribute('aria-label', labels.seek);
 
     timeEl = doc.createElement('span');
-    timeEl.className = 'studio-time';
+    timeEl.className = 'mashhad-time';
     timeEl.textContent = formatTime(0) + ' / ' + formatTime(0);
 
     motionParts = createButton('motion', labels.motion + ': ' + motionModeLabel('auto'), '◐');
@@ -129,11 +139,25 @@ export function createControls(env: ControlEnvironment): Controls {
   if (seekInput) nav.appendChild(seekInput);
   if (timeEl) nav.appendChild(timeEl);
   if (motionParts) nav.appendChild(motionParts.button);
+  if (previousParts) nav.appendChild(previousParts.button);
+  if (progress) nav.appendChild(progress);
+  if (nextParts) nav.appendChild(nextParts.button);
   nav.appendChild(resetParts.button);
   nav.appendChild(fullscreenParts.button);
 
   function update(view: ControlView): void {
     if (destroyed) return;
+    if (env.navigation && previousParts && nextParts && progress) {
+      const state = env.navigation.getState();
+      setButtonLabel(previousParts, state.previousLabel ?? labels.previous);
+      setButtonLabel(nextParts, state.nextLabel ?? labels.next);
+      for (const [parts, disabled] of [[previousParts, !state.canPrevious], [nextParts, !state.canNext]] as const) {
+        if (disabled && doc.activeElement === parts.button) root.focus({ preventScroll: true });
+        parts.button.disabled = disabled;
+      }
+      progress.textContent = `${state.current} / ${state.total}`;
+      progress.setAttribute('aria-label', state.progressLabel ?? progress.textContent);
+    }
     if (playParts) {
       const playLabel = view.playing ? labels.pause : labels.play;
       setButtonLabel(playParts, playLabel);
@@ -202,6 +226,8 @@ export function createControls(env: ControlEnvironment): Controls {
     else if (action === 'reset') actions.reset();
     else if (action === 'fullscreen') actions.toggleFullscreen();
     else if (action === 'motion') actions.cycleMotion();
+    else if (action === 'previous' && env.navigation && previousParts && !previousParts.button.disabled) env.navigation.previous();
+    else if (action === 'next' && env.navigation && nextParts && !nextParts.button.disabled) env.navigation.next();
     // 'seek' is handled by the range input's own input/change events.
   }
 

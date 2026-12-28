@@ -16,16 +16,16 @@
     const x = clamp(t, 0, 1);
     return x * x * (3 - 2 * x);
   }
-  var StudioMotion = { clamp, lerp, progress, smoothstep };
-  function installStudioMotion(target = globalThis) {
-    Object.assign(target, { StudioMotion });
-    return StudioMotion;
+  var MashhadMotion = { clamp, lerp, progress, smoothstep };
+  function installMashhadMotion(target = globalThis) {
+    Object.assign(target, { MashhadMotion });
+    return MashhadMotion;
   }
-  installStudioMotion();
+  installMashhadMotion();
 })();
 (function (global) {
   if (typeof module === "object" && module && module.exports) {
-    if (!global.StudioMotion) throw new Error("StudioMotion was not installed");
-    module.exports = global.StudioMotion;
+    if (!global.MashhadMotion) throw new Error("MashhadMotion was not installed");
+    module.exports = global.MashhadMotion;
   }
 })(typeof globalThis !== "undefined" ? globalThis : this);

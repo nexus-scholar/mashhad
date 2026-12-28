@@ -7,16 +7,16 @@
     return element;
   }
 
-  // src/examples/studio.ts
-  function studioMount() {
-    const mount = Studio?.mount;
+  // src/examples/mashhad.ts
+  function mashhadMount() {
+    const mount = Mashhad?.mount;
     if (typeof mount !== "function") {
-      throw new Error("The Studio player script must load before this example");
+      throw new Error("The Mashhad player script must load before this example");
     }
     return mount;
   }
   function mountPlayer(root, scene, options) {
-    return studioMount()(root, scene, options);
+    return mashhadMount()(root, scene, options);
   }
   function publishPlayer(player) {
     Object.assign(globalThis, { player });
@@ -180,7 +180,7 @@
   }
   function createAnimationScene(stage, canvas) {
     const context = context2d(canvas);
-    const motion = window.StudioMotion;
+    const motion = window.MashhadMotion;
     let viewport = { width: 0, height: 0 };
     function applySize(width, height) {
       viewport = sizeCanvas(canvas, context, width, height);

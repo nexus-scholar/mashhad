@@ -1,5 +1,5 @@
 import type { GuidedEngine, GuidedPanel } from '../guided/types';
-import type { GuidedPacing, Scene, StudioGuidedPanelNamespace } from './types';
+import type { GuidedPacing, Scene, MashhadGuidedPanelNamespace } from './types';
 import { clamp } from './util';
 
 interface InteractionRecord {
@@ -49,7 +49,7 @@ export interface GuidedBridge {
     root: HTMLElement,
     nav: HTMLElement,
     labels: Record<string, string>,
-    namespace: StudioGuidedPanelNamespace | undefined
+    namespace: MashhadGuidedPanelNamespace | undefined
   ): void;
   destroy(): void;
 }
@@ -221,7 +221,7 @@ export function createGuidedBridge(engine: GuidedEngine, host: GuidedHost): Guid
     root: HTMLElement,
     nav: HTMLElement,
     labels: Record<string, string>,
-    namespace: StudioGuidedPanelNamespace | undefined
+    namespace: MashhadGuidedPanelNamespace | undefined
   ): void {
     if (!namespace || typeof namespace.mount !== 'function') return;
     state.panel = namespace.mount(root, nav, labels, dispatch);

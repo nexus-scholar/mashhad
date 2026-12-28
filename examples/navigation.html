@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From point to orbit · Mashhad</title>
+  <link rel="stylesheet" href="../template/mashhad/player/player.css">
+  <style>
+    body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; color: #fff9df; background: #11194c; }
+    #stage { position: relative; height: 100dvh; }
+    article { height: 100%; box-sizing: border-box; overflow: auto; text-align: center;
+      display: grid; justify-items: center; align-content: safe center; gap: 12px; padding: 16px 12px 96px; }
+    h1, p { margin: 0; }
+    h1 { font-size: clamp(1.5rem, 5vw, 3rem); letter-spacing: -.04em; }
+    article svg { width: min(90%, 68vh, 580px); max-height: 39vh; }
+    input { display: block; margin: .4rem auto; width: min(68vw, 16rem); padding: .6rem;
+      border: 1px solid #94abff; background: #202e6c; border-radius: .5rem; font: inherit; color: white; }
+    input::placeholder { color: #bbcbff; }
+    [data-step="0"] .path, article:not([data-step="2"]) .satellite { visibility: hidden; }
+  </style>
+</head>
+<body>
+<main id="stage">
+  <article data-step="0">
+    <h1 id="content" aria-live="polite"></h1>
+    <svg viewBox="0 0 440 262" aria-hidden="true">
+      <g transform="translate(220 131) rotate(-23)">
+        <ellipse class="path" rx="199" ry="86" fill="none" stroke="#a5bdff" stroke-width="2" stroke-dasharray="5 6"/>
+        <circle r="66" fill="#628aff" stroke="#a2d5ff" stroke-width="3"/>
+        <path d="M-58 30Q33 54 43-50A66 66 0 0 1-58 30" fill="#3445bd"/>
+        <g class="satellite" transform="translate(0 -86)" fill="#ffba51">
+          <path d="M-48-10h31v20h-31zM17-10h31v20H17z"/>
+          <rect x="-12" y="-13" width="24" height="26" rx="5" fill="#fff9df"/>
+        </g>
+      </g>
+    </svg>
+    <p>Use ← and → to step through the scene.</p>
+    <label>Name this mission<input maxlength="36" placeholder="Orbit 01"></label>
+  </article>
+</main>
+<script src="../template/mashhad/player/player.js"></script>
+<script>
+  const steps = ['Choose a planet', 'Plot an orbit', 'Place the satellite'];
+  let index = 0;
+  const content = document.querySelector('#content');
+  let player;
+  function render() {
+    content.textContent = steps[index];
+    document.querySelector('article').dataset.step = index;
+    if (player) player.updateNavigation();
+  }
+  const scene = { reset() { index = 0; document.querySelector('input').value = ''; render(); } };
+  player = Mashhad.mount(document.querySelector('#stage'), scene, {
+    mode: 'interactive',
+    navigation: {
+      getState: () => ({
+        current: index + 1, total: steps.length,
+        canPrevious: index > 0, canNext: index < steps.length - 1,
+        previousLabel: 'Previous step', nextLabel: index === 1 ? 'Final step' : 'Next step',
+        progressLabel: `Step ${index + 1} of ${steps.length}`
+      }),
+      previous() { index--; render(); },
+      next() { index++; render(); }
+    }
+  });
+  render();
+</script>
+</body>
+</html>

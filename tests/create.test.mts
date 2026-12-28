@@ -1,4 +1,4 @@
-// Integration tests for the studio CLI `create` / `doctor` contract.
+// Integration tests for the mashhad CLI `create` / `doctor` contract.
 // Run with: node --test tests/create.test.mts
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -20,14 +20,14 @@ import {
   combined,
   makeTempRoot,
   readProjectFile,
-  runStudio,
+  runMashhad,
 } from './cli-harness.mts';
 
 // The template ships these classic scripts on purpose.
 const PLAYER_SCRIPTS = new Set([
-  'studio/player/player.js',
-  'studio/player/guided.js',
-  'studio/player/guided-panel.js',
+  'mashhad/player/player.js',
+  'mashhad/player/guided.js',
+  'mashhad/player/guided-panel.js',
 ]);
 
 // Markers of the source workspace / a specific identity that a fresh,
@@ -61,15 +61,15 @@ function isWorkspaceManifest(value: unknown): value is WorkspaceManifest {
 
 function readManifest(projectDir: string): WorkspaceManifest {
   const parsed: unknown = JSON.parse(
-    readProjectFile(projectDir, 'studio/version.json'),
+    readProjectFile(projectDir, 'mashhad/version.json'),
   );
-  assert.ok(isWorkspaceManifest(parsed), 'studio/version.json must hold a manifest');
+  assert.ok(isWorkspaceManifest(parsed), 'mashhad/version.json must hold a manifest');
   return parsed;
 }
 
 function writeManifest(projectDir: string, manifest: WorkspaceManifest): void {
   fs.writeFileSync(
-    path.join(projectDir, 'studio', 'version.json'),
+    path.join(projectDir, fs.existsSync(path.join(projectDir, 'studio')) ? 'studio' : 'mashhad', 'version.json'),
     `${JSON.stringify(manifest, null, 2)}\n`,
   );
 }
@@ -215,7 +215,7 @@ function createOk({
   cwd: string;
   extraArgs?: string[];
 }): string {
-  const result = runStudio(
+  const result = runMashhad(
     ['create', name, '--parent', parent, ...extraArgs],
     { cwd },
   );
@@ -246,7 +246,7 @@ const hasGit = gitAvailable();
 
 test('--help exits 0 and mentions create and doctor', (t) => {
   const root = makeTempRoot(t);
-  const result = runStudio(['--help'], { cwd: root });
+  const result = runMashhad(['--help'], { cwd: root });
   assert.equal(result.status, 0, combined(result));
   assert.match(combined(result), /create/i);
   assert.match(combined(result), /doctor/i);
@@ -281,7 +281,7 @@ test('create without --parent defaults to the current working directory', (t) =>
   fs.mkdirSync(parent);
 
   const name = 'Default-Parent_2026';
-  const result = runStudio(['create', name], { cwd: parent });
+  const result = runMashhad(['create', name], { cwd: parent });
   assert.equal(result.status, 0, combined(result));
 
   const projectDir = path.join(parent, name);
@@ -420,7 +420,7 @@ test('doctor fails when a required template file is missing', (t) => {
 
   fs.rmSync(path.join(projectDir, 'docs', 'STATE.md'));
 
-  const result = runStudio(['doctor', projectDir], { cwd: root });
+  const result = runMashhad(['doctor', projectDir], { cwd: root });
   assert.notEqual(result.status, 0, 'doctor must fail when a file is missing');
   assert.match(
     combined(result),
@@ -435,7 +435,7 @@ test('doctor fails for a nonexistent path and for an empty folder', (t) => {
   fs.mkdirSync(empty);
 
   for (const target of [path.join(root, 'does-not-exist'), empty]) {
-    const result = runStudio(['doctor', target], { cwd: root });
+    const result = runMashhad(['doctor', target], { cwd: root });
     assert.notEqual(
       result.status,
       0,
@@ -444,12 +444,19 @@ test('doctor fails for a nonexistent path and for an empty folder', (t) => {
   }
 });
 
+function restoreStudioPaths(root: string): void {
+  for (const rel of ['mashhad', '.opencode/agents/scene-designer.md', '.opencode/skills/scene-publisher']) {
+    fs.renameSync(path.join(root, rel), path.join(root, rel.replace('mashhad', 'studio').replace('scene-', 'lesson-')));
+  }
+}
+
 test('doctor validates 0.2.0 workspaces against the original file list', (t) => {
   const root = makeTempRoot(t);
   const parent = path.join(root, 'parent');
   fs.mkdirSync(parent);
   const projectDir = createOk({ name: 'Legacy-Project', parent, cwd: root });
 
+  restoreStudioPaths(projectDir);
   for (const rel of GUIDED_FILES) {
     fs.rmSync(path.join(projectDir, ...rel.split('/')));
   }
@@ -462,7 +469,7 @@ test('doctor validates 0.2.0 workspaces against the original file list', (t) => 
 
   // The 0.2 snapshot still requires its own files on disk.
   fs.rmSync(path.join(projectDir, 'AGENTS.md'));
-  const broken = runStudio(['doctor', projectDir], { cwd: root });
+  const broken = runMashhad(['doctor', projectDir], { cwd: root });
   assert.notEqual(broken.status, 0, 'doctor must check the 0.2 file list on disk');
   assert.match(combined(broken), /AGENTS\.md/);
 });
@@ -472,6 +479,7 @@ test('doctor validates 0.3.0 workspaces against the guided file list', (t) => {
   const parent = path.join(root, 'parent');
   fs.mkdirSync(parent);
   const projectDir = createOk({ name: 'Guided-Project', parent, cwd: root });
+  restoreStudioPaths(projectDir);
 
   writeManifest(projectDir, {
     version: GUIDED_VERSION,
@@ -480,7 +488,7 @@ test('doctor validates 0.3.0 workspaces against the guided file list', (t) => {
   assertDoctorOk(projectDir);
 
   fs.rmSync(path.join(projectDir, 'studio', 'player', 'guided.css'));
-  const broken = runStudio(['doctor', projectDir], { cwd: root });
+  const broken = runMashhad(['doctor', projectDir], { cwd: root });
   assert.notEqual(broken.status, 0, 'doctor must check the 0.3 file list on disk');
   assert.match(combined(broken), /guided\.css/);
 });
@@ -496,10 +504,11 @@ test('doctor accepts every supported manifest snapshot', (t) => {
       cwd: root,
     });
 
+    if (version !== VERSION) restoreStudioPaths(projectDir);
     // Rebuild the exact snapshot: drop generated files the version did not
     // know about yet, then record its own manifest.
     for (const rel of listFiles(projectDir)) {
-      if (rel === 'studio/version.json') continue;
+      if (rel === 'mashhad/version.json' || rel === 'studio/version.json') continue;
       if (!files.includes(rel)) {
         fs.rmSync(path.join(projectDir, ...rel.split('/')));
       }
@@ -516,14 +525,14 @@ test('doctor rejects a broken current manifest merely relabelled as 0.2.0', (t) 
   const projectDir = createOk({ name: 'Relabelled-Project', parent, cwd: root });
   const manifest = readManifest(projectDir);
 
-  manifest.files = manifest.files.filter((rel) => rel !== 'studio/player/guided.css');
+  manifest.files = manifest.files.filter((rel) => rel !== 'mashhad/player/guided.css');
   writeManifest(projectDir, manifest);
-  const broken = runStudio(['doctor', projectDir], { cwd: root });
+  const broken = runMashhad(['doctor', projectDir], { cwd: root });
   assert.notEqual(broken.status, 0, 'a current manifest missing guided.css must fail');
 
   manifest.version = LEGACY_VERSION;
   writeManifest(projectDir, manifest);
-  const relabelled = runStudio(['doctor', projectDir], { cwd: root });
+  const relabelled = runMashhad(['doctor', projectDir], { cwd: root });
   assert.notEqual(relabelled.status, 0, 'changing only the version must not make it pass');
 });
 
@@ -534,9 +543,9 @@ test('doctor rejects a manifest with an unexpected file entry', (t) => {
   const projectDir = createOk({ name: 'Extra-Entry', parent, cwd: root });
   const manifest = readManifest(projectDir);
 
-  manifest.files.push('studio/player/extra.js');
+  manifest.files.push('mashhad/player/extra.js');
   writeManifest(projectDir, manifest);
-  const result = runStudio(['doctor', projectDir], { cwd: root });
+  const result = runMashhad(['doctor', projectDir], { cwd: root });
   assert.notEqual(result.status, 0, 'an unexpected manifest entry must fail');
   assert.match(combined(result), /unexpected/i);
 });
@@ -550,7 +559,7 @@ test('create refuses to overwrite an existing empty folder', (t) => {
   const target = path.join(parent, 'Taken-Name');
   fs.mkdirSync(target);
 
-  const result = runStudio(['create', 'Taken-Name', '--parent', parent], { cwd: root });
+  const result = runMashhad(['create', 'Taken-Name', '--parent', parent], { cwd: root });
   assert.notEqual(result.status, 0, combined(result));
   assert.deepEqual(
     fs.readdirSync(target),
@@ -566,7 +575,7 @@ test('create refuses to overwrite an existing file', (t) => {
   const target = path.join(parent, 'Taken-Name');
   fs.writeFileSync(target, 'keep me\n', 'utf8');
 
-  const result = runStudio(['create', 'Taken-Name', '--parent', parent], { cwd: root });
+  const result = runMashhad(['create', 'Taken-Name', '--parent', parent], { cwd: root });
   assert.notEqual(result.status, 0, combined(result));
   assert.equal(fs.readFileSync(target, 'utf8'), 'keep me\n');
 });
@@ -579,7 +588,7 @@ test('second create with the same name fails and leaves the first project intact
   const projectDir = createOk({ name: 'Once-Only', parent, cwd: root });
   const before = readProjectFile(projectDir, 'PROJECT.md');
 
-  const result = runStudio(['create', 'Once-Only', '--parent', parent], { cwd: root });
+  const result = runMashhad(['create', 'Once-Only', '--parent', parent], { cwd: root });
   assert.notEqual(result.status, 0, combined(result));
   assert.equal(readProjectFile(projectDir, 'PROJECT.md'), before);
   assertTemplateProject(projectDir);
@@ -657,7 +666,7 @@ for (const [label, name] of INVALID_NAME_CASES) {
     const parent = path.join(root, 'parent');
     fs.mkdirSync(parent);
 
-    const result = runStudio(['create', name, '--parent', parent], { cwd: parent });
+    const result = runMashhad(['create', name, '--parent', parent], { cwd: parent });
     assert.notEqual(
       result.status,
       0,
@@ -706,7 +715,7 @@ for (const [label, args] of INVALID_OPTION_CASES) {
     const parent = path.join(root, 'parent');
     fs.mkdirSync(parent);
 
-    const result = runStudio(args, { cwd: parent });
+    const result = runMashhad(args, { cwd: parent });
     assert.notEqual(result.status, 0, `CLI must reject: ${label}`);
     assert.deepEqual(
       fs.readdirSync(parent),

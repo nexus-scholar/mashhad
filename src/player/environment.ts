@@ -17,7 +17,7 @@ export interface StageEnvironment {
 export function resolveDocument(root: HTMLElement): Document {
   const doc = root.ownerDocument || scope.document;
   if (!doc || typeof doc.createElement !== 'function') {
-    throw new TypeError('Studio.mount: root must belong to a document');
+    throw new TypeError('Mashhad.mount: root must belong to a document');
   }
   return doc;
 }

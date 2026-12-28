@@ -1,8 +1,8 @@
 // The complete CLI surface. Keep this text in sync with args.ts.
 export const HELP = `Usage:
-  node studio.mjs create <name> [--parent <path>] [--git] [--title <text>] [--language <text>] [--audience <text>] [--subject <text>]
-  node studio.mjs doctor [path]
-  node studio.mjs --help
+  node mashhad.mjs create <name> [--parent <path>] [--git] [--title <text>] [--language <text>] [--audience <text>] [--subject <text>]
+  node mashhad.mjs doctor [path]
+  node mashhad.mjs --help
 
 Commands:
   create <name>   Create a project folder from template/

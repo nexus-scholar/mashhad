@@ -1,5 +1,5 @@
 /**
- * Builds the checked-in Studio bundles from their TypeScript sources.
+ * Builds the checked-in Mashhad bundles from their TypeScript sources.
  *
  * Usage:
  *   node scripts/build.mts          write every output
@@ -45,7 +45,7 @@ const examples = ['animation', 'interactive', 'guided', 'motion'] as const;
 const targets: Target[] = [
   {
     entry: 'src/cli/index.ts',
-    outfile: 'studio.mjs',
+    outfile: 'mashhad.mjs',
     format: 'esm',
     platform: 'node',
     target: 'node24',
@@ -53,23 +53,23 @@ const targets: Target[] = [
   },
   {
     entry: 'src/player/index.ts',
-    outfile: 'template/studio/player/player.js',
+    outfile: 'template/mashhad/player/player.js',
     format: 'iife',
     platform: 'browser',
     target: 'es2020',
   },
   {
     entry: 'src/guided/index.ts',
-    outfile: 'template/studio/player/guided.js',
+    outfile: 'template/mashhad/player/guided.js',
     format: 'iife',
     platform: 'browser',
     target: 'es2020',
-    globalName: 'StudioGuided',
+    globalName: 'MashhadGuided',
     commonjs: true,
   },
   {
     entry: 'src/guided/panel.ts',
-    outfile: 'template/studio/player/guided-panel.js',
+    outfile: 'template/mashhad/player/guided-panel.js',
     format: 'iife',
     platform: 'browser',
     target: 'es2020',
@@ -80,7 +80,7 @@ const targets: Target[] = [
     format: 'iife',
     platform: 'browser',
     target: 'es2020',
-    ...(name === 'motion' ? { commonjsGlobal: 'StudioMotion' } : {}),
+    ...(name === 'motion' ? { commonjsGlobal: 'MashhadMotion' } : {}),
   })),
 ];
 

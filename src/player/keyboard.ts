@@ -20,6 +20,8 @@ export interface KeyboardHandlers {
   cycleMotion(): void;
   showControls(): void;
   isInteractionActive(): boolean;
+  previous?(): void;
+  next?(): void;
 }
 
 function isInteractiveSceneTarget(target: EventTarget | null, root: HTMLElement): boolean {
@@ -107,6 +109,16 @@ export function bindKeyboard(
         return;
       }
     } else {
+      if (keyValue === 'ArrowLeft' && handlers.previous) {
+        event.preventDefault();
+        handlers.previous();
+        return;
+      }
+      if (keyValue === 'ArrowRight' && handlers.next) {
+        event.preventDefault();
+        handlers.next();
+        return;
+      }
       if (lower === 'r') {
         handlers.reset();
         return;
