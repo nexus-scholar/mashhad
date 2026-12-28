@@ -33,7 +33,7 @@ function startPresentation() {
     next:el('next'), back:el('back'), progress:el('progress'), status:el('status'),
     stages:[
       ['مَاذَا تُلَاحِظُ؟'],
-      ['مَا الْعَدَدُ التَّالِي؟','هَلْ وَافَقَ الْعَدَدُ تَوَقُّعَكَ؟'],
+      ['مَا الْعَدَدُ التَّالِي؟','هَلْ هَذَا هُوَ الْعَدَدُ الَّذِي تَوَقَّعْتَهُ؟'],
       ['أَضِفْ ثَلَاثَةً فِي كُلِّ مَرَّةٍ. مَا الْعَدَدُ التَّالِي؟']
     ],
     resetInputs(){ start.selectedIndex = 0; },
@@ -44,7 +44,7 @@ function startPresentation() {
       const series = [n,n+3,n+6];
       if(stage===2 || end) series.push(step || end ? n+9 : '؟');
       el('series').textContent = series.join(' · ');
-      return {action:end?'مِنَ الْبِدَايَةِ':stage===2&&!step?'نَكْشِفُ':'التَّالِي',
+      return {action:end?'مِنَ الْبِدَايَةِ':stage===2&&!step?'أَظْهِرِ الْجَوَابَ':'التَّالِي',
         announcement:question+' '+series.join('، ')};
     }
   });

@@ -77,7 +77,7 @@ const expand = $('#expand');
 if (!document.fullscreenEnabled) expand.remove();
 expand.onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('#player').requestFullscreen();
 function fullscreenLabel() {
-  expand.ariaLabel = document.fullscreenElement ? text('مغادرة ملء الشاشة', 'Exit fullscreen') : text('ملء الشاشة', 'Fullscreen');
+  expand.ariaLabel = document.fullscreenElement ? text('الخروج من وضع ملء الشاشة', 'Exit fullscreen') : text('ملء الشاشة', 'Fullscreen');
 }
 document.onfullscreenchange = fullscreenLabel;
 fullscreenLabel();
@@ -87,7 +87,7 @@ setPlayback(playing);
 $('#copy').onclick = async () => {
   try {
     await navigator.clipboard.writeText($('code').textContent);
-    $('#status').textContent = text('تم نسخ الأوامر', 'Commands copied');
+    $('#status').textContent = text('نُسخت الأوامر', 'Commands copied');
   } catch {
     window.getSelection().selectAllChildren($('code'));
     $('#status').textContent = text('انسخ النص المحدّد يدويًا', 'Copy the selected text manually');

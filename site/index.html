@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>مَشْهَد — مشاهد تفاعلية للويب | Mashhad</title>
-  <meta name="description" content="أنشئ مشاهد تفاعلية ورسومًا متحركة تعمل دون اتصال في المتصفّح. Build interactive scenes with HTML, CSS and JavaScript.">
+  <meta name="description" content="صمّم مشاهد تفاعلية ورسومًا متحركة واعرضها في المتصفّح دون اتصال بالإنترنت. Build interactive scenes with HTML, CSS and JavaScript.">
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="style.css">
   <script defer src="site.js"></script>
@@ -17,12 +17,12 @@
   <symbol id="open" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
   <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.7 22.6c.6.1.8-.3.8-.6v-2.3c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.2.8-1.5-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.2-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.4 4.8 18.4 5 18.4 5c.7 1.7.3 3 .2 3.2.8.8 1.2 1.9 1.2 3.2 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.2c0 .4.2.8.8.6A11.6 11.6 0 0 0 12 .7Z"/></symbol>
 </svg>
-<a class="skip" href="#main" data-en="Skip to content">تخطَّ إلى المحتوى</a>
+<a class="skip" href="#main" data-en="Skip to content">انتقل إلى المحتوى</a>
 <header><div class="wrap bar">
   <a class="brand" href="#main"><img src="mark.svg" width="46" height="46" alt=""><span data-en="Mashhad">مَشْهَد</span></a>
   <nav>
     <a href="#examples" data-en="Examples">الأمثلة</a>
-    <a href="#start" data-en="Quick start">البداية السريعة</a>
+    <a href="#start" data-en="Quick start">كيف تبدأ؟</a>
     <a href="https://github.com/nexus-scholar/mashhad/tree/main/docs"><span data-en="Documentation">التوثيق</span> <svg><use href="#open"/></svg></a>
   </nav>
   <div class="tools">
@@ -33,9 +33,9 @@
 <main id="main">
   <section class="wrap hero">
     <div>
-      <div class="label"><i></i><span data-en="Interactive scene toolkit">أدوات بناء المشاهد التفاعلية</span></div>
-      <h1><span data-en="Build a scene.">اصنع مشهدًا.</span><br><strong data-en="Set it in motion.">وحرّكه بطريقتك.</strong></h1>
-      <p><span data-en="Create animations and interactive experiences with">أنشئ رسومًا متحركة وتجارب تفاعلية باستخدام</span> <bdi dir="ltr">HTML, CSS, JavaScript</bdi><span data-en=". Add playback controls and guided steps, then run it all offline in a browser.">. أضف أدوات التحكّم وخطوات إرشادية، وشغّل كلّ شيء في المتصفّح دون اتصال.</span></p>
+      <div class="label"><i></i><span data-en="Interactive scene toolkit">أدوات لتصميم المشاهد التفاعلية</span></div>
+      <h1><span data-en="Build a scene.">صمّم مشهدك</span><br><strong data-en="Set it in motion.">وحرّكه بطريقتك.</strong></h1>
+      <p><span data-en="Create animations and interactive experiences with">أنشئ رسومًا متحركة يتفاعل معها المشاهد باستخدام</span> <bdi dir="ltr">HTML, CSS, JavaScript</bdi><span data-en=". Add playback controls and guided steps, then run it all offline in a browser.">. أضف أزرارًا للتحكّم في العرض، واشرح فكرتك خطوة بخطوة. يعمل المشهد في المتصفّح حتى دون اتصال بالإنترنت.</span></p>
       <div class="actions">
         <a class="btn primary" href="#start"><span data-en="Start building">ابدأ مشروعك</span><svg class="forward"><use href="#arrow"/></svg></a>
         <a class="btn" href="#examples"><svg><use href="#play"/></svg><span data-en="Try examples">جرّب الأمثلة</span></a>
@@ -92,15 +92,15 @@
           <button id="expand" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
         </div>
       </div>
-      <figcaption data-en="Drag the timeline to move the satellite.">اسحب شريط الزمن لتحريك القمر الصناعي.</figcaption>
+      <figcaption data-en="Drag the timeline to move the satellite.">حرّك المؤشّر على الشريط لتتتبّع القمر الصناعي في مداره.</figcaption>
     </figure>
   </section>
   <section id="examples"><div class="wrap">
-    <h2 data-en="Four ways to explore a scene">أربع طرق لتجربة المشهد</h2>
+    <h2 data-en="Four ways to explore a scene">جرّب هذه المشاهد الأربعة</h2>
     <div class="cards">
       <a href="examples/animation.html">
         <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><path d="M19 15v18l15-9Z" fill="#ffad47"/></svg>
-        <h3 data-en="Animation">الرسوم المتحركة</h3><p data-en="Scrub through a 12-second animation and switch motion settings.">تنقّل بين لحظات حركة مدّتها ١٢ ثانية وجرّب إعدادات الحركة.</p>
+        <h3 data-en="Animation">الرسوم المتحركة</h3><p data-en="Scrub through a 12-second animation and switch motion settings.">شاهد مقطعًا مدّته ١٢ ثانية. توقّف عند أيّ لحظة وجرّب تغيير إعدادات الحركة.</p>
       </a>
       <a href="examples/interactive.html">
         <svg viewBox="0 0 48 48"><path d="M10 5v38M24 5v38M38 5v38M5 10h38M5 24h38M5 38h38"/><circle cx="24" cy="24" r="7" fill="#ffad47"/></svg>
@@ -108,18 +108,18 @@
       </a>
       <a href="examples/guided.html">
         <svg viewBox="0 0 48 48"><path d="M7 39 24 8l17 31Z"/><circle cx="24" cy="8" r="5" fill="#ffad47"/><circle cx="7" cy="39" r="4" fill="white"/><circle cx="41" cy="39" r="4" fill="white"/></svg>
-        <h3 data-en="Guided checkpoints">محطّات إرشادية</h3><p data-en="Answer a question and move the triangle’s apex as you pass three checkpoints.">أجب عن سؤال وحرّك رأس المثلث عبر ثلاث محطّات.</p>
+        <h3 data-en="Guided checkpoints">تمرين تفاعلي</h3><p data-en="Answer a question and move the triangle’s apex as you pass three checkpoints.">اتّبع الإرشادات في ثلاث مراحل، وأجب عن السؤال وحرّك رأس المثلّث.</p>
       </a>
       <a href="examples/navigation.html">
         <svg viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="32" rx="6"/><path d="m15 19-5 5 5 5m18-10 5 5-5 5"/><circle cx="24" cy="24" r="4" fill="#ffad47"/></svg>
-        <h3 data-en="Navigation">التنقّل بين الخطوات</h3><p data-en="Move back and forth through three steps defined by the scene.">تقدّم وتراجع بين ثلاث خطوات يحدّدها المشهد نفسه.</p>
+        <h3 data-en="Navigation">التنقّل بين الخطوات</h3><p data-en="Move back and forth through three steps defined by the scene.">تقدّم خطوةً أو ارجع إلى الخطوة السابقة في مشهد من ثلاث خطوات.</p>
       </a>
     </div>
   </div></section>
   <section id="start" class="wrap">
     <div><h2 data-en="Build your first scene">أنشئ مشهدك الأول</h2>
-      <p data-en="With Git and Node.js 24 installed, run these commands. Open orbit/PROJECT.md in the new folder, then try the starter scenes in mashhad/examples/.">بعد تثبيت Git وNode.js 24، نفّذ هذه الأوامر. افتح ملفّ <bdi>orbit/PROJECT.md</bdi> ثم جرّب المشاهد الجاهزة في مجلّد <bdi dir="ltr">mashhad/examples/</bdi> داخل مشروعك.</p>
-      <a class="guide" href="https://github.com/nexus-scholar/mashhad/blob/main/docs/ar.md"><span data-en="Read the first scene guide">اقرأ دليل المشهد الأول</span><svg class="forward"><use href="#arrow"/></svg></a>
+      <p data-en="With Git and Node.js 24 installed, run these commands. Open orbit/PROJECT.md in the new folder, then try the starter scenes in mashhad/examples/.">ثبّت Git والإصدار 24 من Node.js، ثم نفّذ الأوامر التالية. افتح الملف <bdi>orbit/PROJECT.md</bdi> ثم جرّب المشاهد الجاهزة في مجلّد <bdi dir="ltr">mashhad/examples/</bdi> داخل مشروعك.</p>
+      <a class="guide" href="https://github.com/nexus-scholar/mashhad/blob/main/docs/ar.md"><span data-en="Read the first scene guide">تعلّم كيف تصمّم مشهدك الأول</span><svg class="forward"><use href="#arrow"/></svg></a>
     </div>
     <div class="terminal"><div><span>Terminal</span><button id="copy" data-en="Copy commands">نسخ الأوامر</button></div>
       <pre tabindex="0"><code>git clone https://github.com/nexus-scholar/mashhad.git
@@ -134,6 +134,6 @@ node mashhad.mjs doctor ../orbit</code></pre>
   <a class="brand" href="#main"><img src="mark.svg" width="36" height="36" alt=""><span data-en="Mashhad">مَشْهَد</span></a>
   <a href="https://github.com/nexus-scholar/mashhad">nexus-scholar/mashhad</a>
   <a href="https://github.com/nexus-scholar/mashhad/issues" data-en="Report an issue">أبلغ عن مشكلة</a>
-  <a href="fonts/OFL.txt" data-en="Cairo font notice">رخصة خط القاهرة</a>
+  <a href="fonts/OFL.txt" data-en="Cairo font notice">رخصة خطّ Cairo</a>
 </div></footer>
 </body></html>
