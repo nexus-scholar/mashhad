@@ -17,6 +17,7 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     const links = await page.locator('a[href]').evaluateAll(nodes =>
       nodes.map(node => (node as HTMLAnchorElement).href));
+    assert.equal(await page.locator('a[href*=".html"]').count(), 0);
     for (const href of links) {
       if (!href.startsWith('file:')) continue;
       assert.ok(href.startsWith(root.href), `Link outside Pages artifact: ${href}`);
@@ -42,8 +43,12 @@ try {
   for (const scene of ['interactive', 'animation', 'guided', 'navigation', 'step-sequence']) {
     const { page, errors } = await openPage(browser);
     page.on('requestfailed', request => errors.push(request.url()));
-    await page.goto(new URL(`examples/${scene}.html`, root).href);
-    assert.equal(await page.evaluate(() => typeof window.Mashhad?.mount), 'function');
+    page.on('pageerror', error => errors.push(error.message));
+    const route = scene === 'navigation' ? 'demo' : scene;
+    for (const file of [`examples/${scene}.html`, `${route}/index.html`]) {
+      await page.goto(new URL(file, root).href);
+      assert.equal(await page.evaluate(() => typeof window.Mashhad?.mount), 'function');
+    }
     assert.deepEqual(errors, [], scene);
     await page.close();
   }

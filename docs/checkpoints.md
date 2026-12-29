@@ -3,7 +3,7 @@
 [All guides](README.md) · [Previous: The player](player.md) · [Next: Inside the runtime](runtime.md)
 
 > [!IMPORTANT]
-> **Implemented in Mashhad 0.3.** The snippets on this page match the guided API in the generated `mashhad/player/guided.js` (source: `src/guided/`). Open the [guided triangle demo](../examples/guided.html) for working code. Continuous playback for export, audio synchronization and caption tracks remain deferred.
+> **Implemented in Mashhad 0.3.** The snippets on this page match the guided API in the generated `mashhad/player/guided.js` (source: `src/guided/`). Open the [guided triangle demo](https://mashhad.mouadh.info/guided/) to try the checkpoints. Continuous playback for export, audio synchronization and caption tracks remain deferred.
 
 A guided experience gives the participant control at deliberate moments. Imagine watching the triangle rise, deciding what its area will become and then moving the apex yourself. Once you finish, the animation picks up where it stopped.
 

@@ -7,7 +7,9 @@
 
 <p dir="rtl">أنشئ مشاهد تفاعلية ورسومًا متحركة تعمل في المتصفح دون اتصال بالإنترنت.</p>
 
-[الموقع بالعربية · Website](https://nexus-scholar.github.io/mashhad/) · [Live demo](https://nexus-scholar.github.io/mashhad/examples/navigation.html) · [Guides](docs/README.md) · [العربية](docs/ar.md)
+من تطوير [معاذ بخوش](https://mouadh.info/ar/) · Created by Mouadh Bekhouche · [Portfolio](https://mouadh.info/) · [السيرة الذاتية · CV](https://mouadh.info/cv/)
+
+[الموقع بالعربية](https://mashhad.mouadh.info/) · [Website in English](https://mashhad.mouadh.info/?lang=en) · [Live demo](https://mashhad.mouadh.info/demo/) · [Guides](docs/README.md) · [العربية](docs/ar.md)
 
 [![Workspace tests](https://github.com/nexus-scholar/mashhad/actions/workflows/test.yml/badge.svg)](https://github.com/nexus-scholar/mashhad/actions/workflows/test.yml)
 
@@ -47,11 +49,11 @@ Mashhad includes a local CSS and JavaScript player with optional guided checkpoi
 
 Open an example directly in a browser:
 
-- [Canvas animation](examples/animation.html): seek through a 12-second sequence or switch between system, smooth and reduced motion.
-- [Interactive grid](examples/interactive.html): drag the point or move it with the arrow keys. The Arabic layout uses reset and fullscreen controls without a timeline.
-- [Guided triangle](examples/guided.html): pause, answer and move the apex through three checkpoints, switching between self-paced and manual.
-- [Navigation](examples/navigation.html): let the scene control previous/next actions and the progress counter.
-- [Manual sequence](examples/step-sequence.html): explore an Arabic sequence with nested steps and custom controls using the standalone [stepSequence helper](examples/step-sequence.js).
+- [Canvas animation](https://mashhad.mouadh.info/animation/): seek through a 12-second sequence or switch between system, smooth and reduced motion.
+- [Interactive grid](https://mashhad.mouadh.info/interactive/): drag the point or move it with the arrow keys. The Arabic layout uses reset and fullscreen controls without a timeline.
+- [Guided triangle](https://mashhad.mouadh.info/guided/): pause, answer and move the apex through three checkpoints, switching between self-paced and manual.
+- [Navigation](https://mashhad.mouadh.info/demo/): let the scene control previous/next actions and the progress counter.
+- [Manual sequence](https://mashhad.mouadh.info/step-sequence/): explore an Arabic sequence with nested steps and custom controls using the standalone [stepSequence helper](examples/step-sequence.js).
 
 The full examples stay in this repository. Each new 0.6 workspace includes a [player quickstart](template/mashhad/player/README.md) and three small offline starters in `mashhad/examples/`. Open `interactive.html` for direct manipulation, `animation.html` for timed playback or `guided.html` for checkpoints. `doctor` validates 0.2 through 0.6 workspaces; older 0.1 projects need their original CLI.
 

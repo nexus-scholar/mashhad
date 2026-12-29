@@ -1,4 +1,4 @@
-import { cp, mkdir, rm } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -12,5 +12,11 @@ for (const source of ['site', 'examples', 'template/mashhad/player']) {
   });
 }
 
-// Keep the original example URL and publish a short, shareable demo URL.
-await cp(path.join(output, 'examples/navigation.html'), path.join(output, 'demo/index.html'));
+// The original files remain usable offline. Resolve scripts from their original directory.
+for (const scene of ['animation', 'interactive', 'guided', 'navigation', 'step-sequence']) {
+  const directory = path.join(output, scene === 'navigation' ? 'demo' : scene);
+  const html = await readFile(path.join(output, 'examples', scene + '.html'), 'utf8');
+  await mkdir(directory, { recursive: true });
+  await writeFile(path.join(directory, 'index.html'),
+    html.replace('<meta charset="utf-8">', '$&\n<base href="../examples/">'));
+}

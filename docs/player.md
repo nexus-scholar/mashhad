@@ -21,7 +21,7 @@ flowchart TD
     Renderer --> WebGL["WebGL: spatial scenes"]
 ```
 
-The [first tutorial](first-scene.md) uses an SVG. The [animation example](../examples/animation.html) uses Canvas. Both respond to the same call: `draw(seconds, { reducedMotion })`. A WebGL scene can use that contract too, provided the project supplies its renderer and dependencies.
+The [first tutorial](first-scene.md) uses an SVG. The [animation example](https://mashhad.mouadh.info/animation/) uses Canvas. Both respond to the same call: `draw(seconds, { reducedMotion })`. A WebGL scene can use that contract too, provided the project supplies its renderer and dependencies.
 
 ## Choose a mode
 
@@ -38,7 +38,7 @@ flowchart TD
 
 ### Interactive mode
 
-Open the [Arabic coordinate grid](../examples/interactive.html). Drag the point, then use its arrow keys. The scene decides how far the point moves. The player offers reset and fullscreen, leaving pointer gestures to the scene.
+Open the [Arabic coordinate grid](https://mashhad.mouadh.info/interactive/). Drag the point, then use its arrow keys. The scene decides how far the point moves. The player offers reset and fullscreen, leaving pointer gestures to the scene.
 
 ```text
 ┌──────────────────────────────────┐
@@ -234,10 +234,10 @@ intercept scene inputs, buttons, editable content, modifiers or composing keys.
 Arrows mean previous/next regardless of text direction. Reset and fullscreen
 remain available. Navigation requires interactive mode and all three functions;
 invalid configuration throws before replacing an existing mount. See
-[`examples/navigation.html`](../examples/navigation.html).
+[the navigation demo](https://mashhad.mouadh.info/demo/).
 
 For custom controls with several reveals per stage, see the standalone
-[step sequence](../examples/step-sequence.html). Its `stepSequence` helper
+[step sequence](https://mashhad.mouadh.info/step-sequence/). Its `stepSequence` helper
 accepts an array of stages, each containing one or more views. `render`
 returns an action label, an announcement and an optional `blocked` flag.
 Call `refresh()` after input changes or `destroy()` to remove listeners.

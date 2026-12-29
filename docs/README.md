@@ -14,7 +14,7 @@ This guide follows that one example from a blank folder to a guided experience. 
 | [4. Inside the runtime](runtime.md) | Reason about progress, navigation and input ownership | Guided runtime since 0.3 |
 
 > [!NOTE]
-> The player supports animation, direct interaction and guided checkpoints. The [guided triangle demo](../examples/guided.html) shows all three checkpoint kinds. The [design reference](guided-experiences.md) records their exact behavior and acceptance criteria. Continuous playback for export, audio synchronization and caption tracks remain deferred.
+> The player supports animation, direct interaction and guided checkpoints. The [guided triangle demo](https://mashhad.mouadh.info/guided/) shows all three checkpoint kinds. The [design reference](guided-experiences.md) records their exact behavior and acceptance criteria. Continuous playback for export, audio synchronization and caption tracks remain deferred.
 
 ## From idea to experience
 
@@ -94,7 +94,7 @@ If you want to change the triangle's color, edit the scene. If you want every ne
 
 ## Choose a starting point
 
-- **I want to see it first.** Download the repository and open [the animation](../examples/animation.html), [the interactive grid](../examples/interactive.html) or [the guided triangle](../examples/guided.html) in a browser. The pages load classic scripts generated from `src/examples/`; keep the neighboring files together.
+- **I want to see it first.** Try [the animation](https://mashhad.mouadh.info/animation/), [the interactive grid](https://mashhad.mouadh.info/interactive/) or [the guided triangle](https://mashhad.mouadh.info/guided/) in a browser. For offline use, download the repository and open the files in `examples/`. The pages load classic scripts generated from `src/examples/`; keep the neighboring files together.
 - **I have a project in mind.** Start with the [first scene tutorial](first-scene.md). You need Node.js 24 to generate a project and a browser to view it.
 - **I'm evaluating the architecture.** Read [the player contract](player.md), then [the runtime diagrams](runtime.md) and [design principles](../PHILOSOPHY.md).
 
