@@ -6,6 +6,7 @@ if (english) {
   $('#oscillations').href = 'oscillations/?lang=en';
   $('#rc-circuit').href = 'rc-circuit/?lang=en';
   $('#monty-hall').href = 'monty-hall/?lang=en';
+  for (const id of ['history-1962','french-story','rain-shadow']) $('#'+id).href = id+'/?lang=en';
   $('#portfolio').href = 'https://mouadh.info/';
   document.documentElement.lang = 'en';
   document.documentElement.dir = 'ltr';

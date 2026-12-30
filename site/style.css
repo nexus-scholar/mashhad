@@ -118,3 +118,5 @@ footer .brand{font-size:26px}
 .lab-cta{display:inline-block;margin-top:15px;font-weight:900;color:var(--blue)}
 .starter-title{font-size:clamp(25px,2.5vw,35px)}
 @media(max-width:640px){.featured{grid-template-columns:1fr;gap:16px;margin-bottom:36px}.lab-copy{padding:17px 20px}}
+/* A wider final 3D exhibit balances the seven-card gallery. */
+@media(min-width:641px){.lab-card-wide{grid-column:1/-1}.lab-card-wide .lab-preview{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}.lab-card-wide .lab-art{height:100%;min-height:185px;object-fit:cover}.lab-card-wide .lab-copy{padding:26px 34px}}
