@@ -47,7 +47,14 @@ Open `../orbit/mashhad/examples/animation.html` directly in your browser. Edit t
 
 Mashhad includes a local CSS and JavaScript player with optional guided checkpoints. The scene owns the drawing and direct input. The player adds controls over the artwork.
 
-Open an example directly in a browser:
+Open a featured learning experience directly in a browser:
+
+- [Taylor Lab](https://mashhad.mouadh.info/taylor-lab-en/) · [Arabic](https://mashhad.mouadh.info/taylor-lab/): a responsive, portable example of direct interaction. Change the Taylor order, expansion point and error probe. The published article version is embedded in [Beyond the video lecture](https://mouadh.info/blog/beyond-the-video-lecture/).
+- [Oscillations Lab](https://mashhad.mouadh.info/oscillations/?lang=en) · [Arabic](https://mashhad.mouadh.info/oscillations/): a mass–spring–damper simulation with animation playback, time seeking, fullscreen, parameter controls and optional guided checkpoints. It uses an ideal linear viscous-damping model, not measured experimental data.
+
+The labs are also usable from the repository's examples directory without a network connection. They are richer authored examples, not additional default workspace template files.
+
+Try the smaller API-oriented starters:
 
 - [Canvas animation](https://mashhad.mouadh.info/animation/): seek through a 12-second sequence or switch between system, smooth and reduced motion.
 - [Interactive grid](https://mashhad.mouadh.info/interactive/): drag the point or move it with the arrow keys. The Arabic layout uses reset and fullscreen controls without a timeline.
@@ -91,7 +98,7 @@ npm run check  # typecheck, verify generated files, run the tests
 | `npm run check:scene -- path/to/scene.html` | [Check a local scene](docs/check-scene.md) at three viewport sizes |
 | `npm run test:portability` | Run the workspace portability suite |
 | `npm run build:site` | Assemble the bilingual site and offline scenes in `build/site/` |
-| `npm run test:site` | Verify both languages, local links and all five demos in Chrome |
+| `npm run test:site` | Verify both languages, local links and the example scenes in Chrome |
 | `npm run check` | `typecheck` + `build:check` + `test` |
 
 `src/` is the source of truth for the CLI, player and bundled demos. Edit TypeScript, then run `npm run build`. CI checks for stale outputs. `examples/step-sequence.js` is a hand-authored, standalone helper.

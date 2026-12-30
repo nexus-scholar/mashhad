@@ -1,0 +1,1613 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Taylor Lab | A curve, reconstructed</title><style>/*
+ * Mashhad player overlay styles.
+ * Loaded alongside player.js. The nav is absolutely positioned inside the
+ * caller's positioned root, so it never reserves layout space.
+ * Logical properties are used throughout so RTL layouts mirror correctly.
+ */
+
+.mashhad-controls {
+  position: absolute;
+  z-index: 20;
+
+  inset-inline-start: max(8px, env(safe-area-inset-left, 0px));
+  inset-inline-end: max(8px, env(safe-area-inset-right, 0px));
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+
+  padding-block: 4px;
+  padding-inline: 8px;
+  min-height: 52px;
+
+  color: #fff;
+  background: rgba(17, 17, 17, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+
+  /* The bar itself never blocks the scene; only its controls do. */
+  pointer-events: none;
+
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.18s ease, visibility 0.18s ease;
+}
+
+.mashhad-controls[data-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.mashhad-controls *,
+.mashhad-controls *::before,
+.mashhad-controls *::after {
+  box-sizing: border-box;
+}
+
+.mashhad-controls[data-hidden="true"] * {
+  pointer-events: none !important;
+}
+
+.mashhad-controls .mashhad-button,
+.mashhad-controls .mashhad-seek,
+.mashhad-controls .mashhad-time {
+  pointer-events: auto;
+}
+
+.mashhad-controls .mashhad-button {
+  appearance: none;
+  -webkit-appearance: none;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mashhad-controls .mashhad-button:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.mashhad-controls .mashhad-button:active {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.mashhad-controls .mashhad-button:focus-visible,
+.mashhad-controls .mashhad-seek:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.mashhad-controls .mashhad-icon {
+  pointer-events: none;
+  font-size: 1.05rem;
+}
+
+.mashhad-controls .mashhad-seek {
+  flex: 1 1 auto;
+  min-width: 48px;
+  height: 44px;
+  margin: 0;
+  padding-inline: 2px;
+  accent-color: #fff;
+  cursor: pointer;
+}
+
+.mashhad-controls .mashhad-time {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  padding-inline: 4px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mashhad-controls .mashhad-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Narrow screens: keep every control reachable without squeezing out seek. */
+.mashhad-controls[data-mode="interactive"] {
+  inset-inline-end: auto;
+  width: max-content;
+}
+
+/* Opt-in navigation spans the stage; the counter stays at its center. */
+.mashhad-controls[data-navigation="true"] {
+  inset-inline-end: max(8px, env(safe-area-inset-right, 0px));
+  width: auto;
+  display: grid;
+  grid-template-columns: 44px 44px minmax(0, 1fr) 44px 44px;
+}
+.mashhad-controls[data-navigation="true"] [data-action="reset"] { grid-column: 1; grid-row: 1; }
+.mashhad-controls[data-navigation="true"] [data-action="previous"] { grid-column: 2; grid-row: 1; }
+.mashhad-controls[data-navigation="true"] .mashhad-progress {
+  grid-column: 3;
+  grid-row: 1;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.mashhad-controls[data-navigation="true"] [data-action="next"] { grid-column: 4; grid-row: 1; }
+.mashhad-controls[data-navigation="true"] [data-action="fullscreen"] { grid-column: 5; grid-row: 1; }
+.mashhad-controls .mashhad-button:disabled {
+  opacity: .4;
+  cursor: default;
+  background: transparent;
+}
+/* Container queries track the stage, not just the viewport. */
+.mashhad-controls[data-navigation="true"] { container-type: inline-size; }
+@container (max-width: 320px) {
+  .mashhad-controls[data-navigation="true"] .mashhad-progress { font-size: .8rem; }
+}
+
+@media (max-width: 520px) {
+  .mashhad-controls {
+    gap: 0;
+    min-height: 48px;
+    padding-inline: 4px;
+  }
+
+  .mashhad-controls .mashhad-button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .mashhad-controls .mashhad-seek {
+    height: 40px;
+    min-width: 32px;
+  }
+
+  .mashhad-controls .mashhad-time {
+    font-size: 0.75rem;
+    padding-inline: 2px;
+  }
+  .mashhad-controls[data-navigation="true"] {
+    grid-template-columns: 40px 40px minmax(0, 1fr) 40px 40px;
+  }
+}
+
+/* Short landscape viewports: trim vertical padding. */
+@media (max-height: 420px) {
+  .mashhad-controls {
+    padding-block: 2px;
+    min-height: 44px;
+  }
+}
+
+/* Respect users who prefer reduced motion: no fade, no smooth chrome. */
+@media (prefers-reduced-motion: reduce) {
+  .mashhad-controls {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .mashhad-controls {
+    border: 1px solid CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .mashhad-controls .mashhad-button:focus-visible,
+  .mashhad-controls .mashhad-seek:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+</style><style>:root{--bg:#eaece6;--paper:#fffefa;--ink:#183832;--muted:#52665e;--green:#17685a;--gold:#ac6419;--line:#d7ddd2;--soft:#e4eee2;--sand:#f6ead6;--radius:20px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,sans-serif}main{max-width:1420px;margin:auto;padding:20px 32px 24px}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #d18c38;outline-offset:3px}header{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #bac8bd;padding-bottom:14px;font-size:12px;font-weight:700;letter-spacing:.07em}a{color:var(--green)}.brand{display:flex;gap:10px;align-items:center}.brand-icon{width:28px;height:28px;border-radius:8px;background:var(--ink);color:white;display:grid;place-items:center;font-size:19px}.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.hero{display:grid;grid-template-columns:1fr .42fr;align-items:end;gap:24px;padding:18px 0 20px}h1{font:normal clamp(31px,4.8vw,63px)/1.03 Georgia,serif;letter-spacing:-.04em;margin:5px 0 8px}h1 em{font-style:italic;color:var(--green)}p{margin:0}.lead{font-size:15px;color:var(--muted);max-width:66ch}.intro{border-left:2px solid var(--gold);padding-left:14px;font-size:13px;color:var(--muted)}.studio{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr);gap:16px;align-items:start}.panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);box-shadow:0 10px 30px #173b2910;min-width:0}.graph-panel{padding:17px 19px 12px;position:relative}.graph-head{display:flex;align-items:start;justify-content:space-between;gap:10px}.graph-head h2{font-size:16px;margin:3px 0}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.legend span:before{content:"";width:15px;height:3px;background:var(--green);display:inline-block;vertical-align:middle;margin-right:5px;border-radius:3px}.legend span:nth-child(2):before{background:var(--gold);height:3px}.legend span:nth-child(3):before{background:#c2d6bb;height:9px}.chart-wrap{position:relative;margin:5px 0;border-radius:12px;background:#f6f8f2;border:1px solid #e1e7dc;padding:4px}.graph-svg{display:block;width:100%;height:clamp(275px,39vh,405px);touch-action:pan-y}.chart-detail{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;color:var(--muted);font-size:11px;padding:5px 8px 7px}.graph-controls{border-top:1px solid var(--line);padding-top:12px}.labelrow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:14px}.value{font:700 14px Consolas,monospace;background:#e7efe5;padding:5px 10px;border-radius:6px;color:var(--green)}input[type=range]{display:block;width:100%;height:44px;accent-color:var(--green);cursor:pointer;margin:0}.presets{display:flex;gap:6px;flex-wrap:wrap}.presets button{border:1px solid #ccd7ca;border-radius:9px;min-height:44px;min-width:44px;padding:7px 10px;background:#f6f7f1;color:var(--ink);font-size:12px;font-weight:700;flex:1}.presets button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}.aside{display:grid;gap:12px}.side-panel{padding:17px}.side-panel h2{font-weight:750;font-size:15px;margin:2px 0 9px}.group{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}.group:last-child{border:none;padding-bottom:0;margin-bottom:0}.formula{background:#203d34;color:#fff9ea;border-radius:12px;padding:14px;min-width:0}.formula .eyebrow{color:#d1dfbf}.formula output{display:block;font:600 17px/1.7 Georgia,serif;overflow-wrap:anywhere;margin-top:8px}.formula .small{color:#d4ded1;margin-top:7px}.small{color:var(--muted);font-size:11px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:4px}.stats div{background:#ecf1e8;padding:10px 7px;border-radius:9px;min-width:0}.stats b{font-size:10px;color:var(--muted);display:block}.stats output{display:block;font:700 14px/1.4 Consolas,monospace;overflow-wrap:anywhere}.stats div:last-child{background:var(--sand)}.stats div:last-child output{color:#80450d}.note{font-size:12px;color:var(--muted);margin-top:9px}.takeaway{display:grid;grid-template-columns:180px 1fr;gap:12px;align-items:center;border-top:1px solid #bac8bd;padding:14px 0;margin-top:16px;color:var(--muted)}.takeaway p{font-size:13px}.axis{stroke:#a8b8ae;stroke-width:1}.grid{stroke:#dce3d7;stroke-width:1}.chart-label{fill:#52675d;font-size:12px;font-family:"Segoe UI",system-ui,sans-serif}.curve{fill:none;stroke:#17685a;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.approx{fill:none;stroke:#ac6419;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:10 4}.anchor{cursor:ew-resize;touch-action:none}.mashhad-controls{position:relative!important;inset:auto!important;margin:12px 0 0;border:0;background:#203d34;box-shadow:none}.mashhad-controls button{min-height:44px;min-width:44px}.graph-panel:fullscreen{border-radius:0;background:var(--paper);overflow:auto}.graph-panel:fullscreen .graph-svg{height:calc(100vh - 255px)}.sr{position:absolute;clip:rect(0,0,0,0);height:1px;width:1px;overflow:hidden}
+@media(max-width:980px){main{padding:15px 18px}.hero{grid-template-columns:1fr;gap:0}.intro{display:none}.studio{grid-template-columns:1fr}.graph-svg{height:310px}.aside{grid-template-columns:1fr 1fr}.graph-head{flex-wrap:wrap}}
+@media(max-width:600px){main{padding:12px 10px 18px}header{padding-bottom:8px;font-size:10px}.brand-icon{width:24px;height:24px;font-size:16px}header a{font-size:11px}.hero{padding:13px 2px 12px}h1{font-size:clamp(30px,8.4vw,44px);margin:5px 0 6px}.lead{font-size:13px}.eyebrow{font-size:10px}.studio{gap:10px}.panel{border-radius:15px}.graph-panel{padding:11px 9px 8px}.graph-head{display:block}.graph-head h2{font-size:15px;margin:2px 0 5px}.legend{gap:8px;font-size:11px}.graph-svg{height:255px}.chart-detail{padding:5px 5px 6px;font-size:10px}.graph-controls{padding-top:8px}.presets button{padding:5px 6px;white-space:nowrap;font-size:11px}.aside{grid-template-columns:1fr;gap:10px}.side-panel{padding:13px}.takeaway{grid-template-columns:1fr;gap:4px;margin-top:12px}.formula output{font-size:17px}.labelrow{font-size:13px}.mashhad-controls{margin-top:9px}.graph-panel:fullscreen .graph-svg{height:calc(100vh - 260px)}}
+.embed header,.embed .takeaway{display:none}.embed main{padding:10px}.embed .hero{padding:7px 4px 12px}.embed h1{font-size:clamp(29px,5vw,43px)}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}@media(min-width:981px){main{padding-top:12px}.hero{padding:12px 0 12px}h1{font-size:clamp(32px,4.3vw,57px)}.graph-svg{height:clamp(250px,33vh,385px)}.side-panel{padding:13px}.aside{gap:10px}.takeaway{padding:10px 0;margin-top:10px}}.mashhad-controls .mashhad-button{min-height:44px!important;min-width:44px!important;width:44px!important;height:44px!important}@media(max-width:600px){.graph-svg{height:240px}.mashhad-controls{margin-top:7px}}</style><style>
+.phone{display:none}
+@media(max-width:980px){
+.embed .hero,.aside,.graph-controls,.graph-head,.chart-detail,#stage .mashhad-controls{display:none!important}
+.embed main{padding:6px;max-width:650px}
+#stage{padding:4px 10px 6px;border-radius:14px;box-shadow:none}
+.phone{display:block}
+.phone .row,.phone.row{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.phone button{background:none;border:0;color:#17685a;text-decoration:underline;text-underline-offset:3px;font:600 14px system-ui;padding:0 4px;min-height:44px;min-width:44px}
+.phone h2{margin:0;font:normal 24px Georgia;letter-spacing:-.7px}
+.phone .legend{gap:9px;font-size:12px;justify-content:flex-start}
+.phone .legend span:before{width:11px;margin-right:4px}
+#stage .chart-wrap{padding:0;margin:6px 0 0;border-radius:9px 9px 0 0}
+#plot{height:clamp(200px,56vw,285px);touch-action:pan-y pinch-zoom}
+#plot .anchor{touch-action:pan-y pinch-zoom}
+#plot text{pointer-events:none}
+.phone .live{background:#183832;color:white;border-radius:0 0 9px 9px;padding:7px 10px;font-size:14px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.live strong{font:normal 23px Georgia;color:#ffdfa4}
+.phone .rail{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4em;gap:5px;align-items:center;font-size:14px;line-height:1.2;padding:2px 0;border-bottom:1px solid #e1e7dc}
+.rail output{text-align:right;font:600 15px system-ui;font-variant-numeric:tabular-nums}
+.phone input{height:44px;min-width:0;margin:0;touch-action:pan-y pinch-zoom}
+.phone input::-webkit-slider-thumb{transform:scale(1.32)}
+#ma{accent-color:#ac6419}
+.phone summary{font-size:14px;font-weight:600;color:#17685a;cursor:pointer;padding:13px 0;min-height:46px}
+.phone details{font-size:14px;overflow-wrap:anywhere}
+.phone details p{margin:6px 0 12px}
+#mf{display:block;background:#eaf1eb;font:14px/1.6 monospace;padding:10px}
+.phone .hint{font:13px/1.4 system-ui;color:#435951;margin:9px 0 1px}
+}
+</style></head><body><main>
+<header><div class="brand"><span class="brand-icon">&#8767;</span><span>MASHHAD / INTERACTIVE MATHEMATICS</span></div><a href="https://mashhad.mouadh.info/?lang=en#examples">Mashhad examples</a></header>
+<section class="hero"><div><div class="eyebrow">Experiment 01 &nbsp; / &nbsp; Calculus</div><h1>Reconstructing <em>a curve.</em></h1><p class="lead">How much of sine can we recover using only its derivatives at a single point? Change the Taylor order and find out.</p></div><p class="intro">One function. One anchor. A whole family of approximations. Explore before reaching for the formula.</p></section>
+<section class="studio">
+<div class="panel graph-panel" id="stage">
+<div class="phone"><div class="row"><h2>Taylor Lab</h2><button id="resetM">Reset</button></div><div class="legend"><span>sin(x)</span><span>Polynomial</span><span>Error ≤ 0.10</span></div></div><div class="graph-head"><div><div class="eyebrow">01 / Observe</div><h2>Function &amp; approximation</h2></div><div class="legend"><span>sin(x)</span><span>Taylor polynomial</span><span>Error &le; 0.10</span></div></div>
+<div class="chart-wrap"><svg id="plot" class="graph-svg" role="img" aria-label="Sine and Taylor polynomial graph. Drag the expansion point or use its slider below."></svg><div class="chart-detail"><span>Drag the gold anchor</span><span>Visible y-range: &plusmn;2.25; curves clipped</span></div></div>
+<div class="phone">
+<div class="row live" role="status" aria-atomic="true"><span>Absolute error at x = <span id="mxv"></span></span><strong id="me"></strong></div>
+<p class="hint">Drag the gold point or slide a.</p>
+<div class="rail"><label for="ma">Anchor a</label><input type="range" id="ma" min="-3.14" max="3.14" step="0.01" value="0"><output id="mav" for="ma"></output></div>
+<div class="rail"><label for="mn">Order n</label><input type="range" id="mn" min="0" max="13" step="1" value="1"><output id="mnv" for="mn"></output></div>
+<div class="rail"><label for="mx">Probe x</label><input type="range" id="mx" min="-6.28" max="6.28" step="0.01" value="2"><output id="mxout" for="mx"></output></div>
+<details id="mathM"><summary>See the calculation</summary>
+<p id="comparisonM"></p><output id="mf"></output><p id="noteM"></p><p id="regionM"></p><p>The graph shows y from −2.25 to 2.25. The green band estimates the interval around the anchor where the absolute error stays within 0.10.</p>
+</details></div><div class="graph-controls"><div class="labelrow"><label for="degree">Taylor order n</label><output class="value" id="degree-v" for="degree">1</output></div><input id="degree" aria-label="Taylor order" type="range" min="0" max="13" step="1" value="1"><div class="presets" aria-label="Taylor order examples"><button data-n="1" aria-pressed="true">n = 1</button><button data-n="3" aria-pressed="false">n = 3</button><button data-n="7" aria-pressed="false">n = 7</button><button data-n="13" aria-pressed="false">n = 13</button></div></div>
+</div>
+<aside class="aside">
+<div class="panel side-panel"><div class="eyebrow">02 / Locate &amp; calculate</div><h2>Where do the curves agree?</h2>
+<div class="group"><div class="labelrow"><label for="center">Expansion point a</label><output class="value" id="center-v" for="center">0</output></div><input id="center" aria-label="Expansion point" type="range" min="-3.14" max="3.14" step=".00001" value="0"><div class="presets"><button data-a="-1.5707963267948966" aria-pressed="false">&minus;&pi;/2</button><button data-a="0" aria-pressed="true">0</button><button data-a="1.5707963267948966" aria-pressed="false">&pi;/2</button></div></div>
+<div class="formula"><div class="eyebrow">Current polynomial</div><output id="formula">P1(x) = x</output><div class="small" id="degree-note">Order n matches derivatives up to n.</div></div>
+</div>
+<div class="panel side-panel"><div class="eyebrow">03 / Inspect</div><h2>Measure the difference</h2>
+<div class="group"><div class="labelrow"><label for="probe">Evaluate at x</label><output class="value" id="probe-v" for="probe">2</output></div><input id="probe" aria-label="Inspect error at x" type="range" min="-6.28" max="6.28" step=".01" value="2"><div class="stats"><div><b>Original</b><output id="actual"></output></div><div><b>Polynomial</b><output id="approxval"></output></div><div><b>|error|</b><output id="error"></output></div></div><p class="note" id="insight"></p><p class="small">Sampled connected interval around a; not a certified bound.</p></div></div>
+</aside>
+</section>
+<section class="takeaway"><span class="eyebrow">The mathematical idea</span><p>At the anchor, the Taylor polynomial matches sine and its derivatives through order n. Away from that point higher-order terms can improve the approximation. A vanishing coefficient adds no new polynomial term, even though the Taylor order increases.</p></section>
+</main><script>"use strict";
+(() => {
+  // src/player/globals.ts
+  var scope = globalThis;
+
+  // src/player/api.ts
+  function createPlayerApi(host) {
+    const api = {
+      play: host.play,
+      pause: host.pause,
+      seek: host.seek,
+      reset: host.reset,
+      destroy: host.destroy,
+      time: 0,
+      playing: false
+    };
+    const bridge = host.guided();
+    if (bridge) {
+      api.replay = () => bridge.replay();
+      api.retry = () => bridge.retry();
+      api.setPacing = (value) => bridge.setPacing(value);
+      api.submit = (index) => bridge.submit(index);
+      api.reveal = () => bridge.reveal();
+      api.complete = () => bridge.complete();
+      api.continue = () => bridge.continue();
+    }
+    const properties = {
+      time: {
+        enumerable: true,
+        get: () => host.time()
+      },
+      playing: {
+        enumerable: true,
+        get: () => host.playing()
+      }
+    };
+    if (bridge) {
+      properties.pacing = {
+        enumerable: true,
+        get: () => host.guided()?.engine.pacing ?? null
+      };
+      properties.active = {
+        enumerable: true,
+        get: () => host.guided()?.activeIndex() ?? null
+      };
+      properties.checkpoints = {
+        enumerable: true,
+        get: () => host.guided()?.engine.checkpoints ?? []
+      };
+      properties.canContinue = {
+        enumerable: true,
+        get: () => Boolean(host.guided()?.engine.canContinue)
+      };
+    }
+    Object.defineProperties(api, properties);
+    return api;
+  }
+
+  // src/player/clock.ts
+  function createClock(env) {
+    let handle = null;
+    let usingTimeout = false;
+    let pending = null;
+    function cancel() {
+      if (handle === null) return;
+      if (usingTimeout) env.clearTimeout(handle);
+      else if (typeof env.cancelAnimationFrame === "function") env.cancelAnimationFrame(handle);
+      handle = null;
+      usingTimeout = false;
+      pending = null;
+    }
+    function schedule(callback) {
+      cancel();
+      pending = callback;
+      if (typeof env.requestAnimationFrame === "function") {
+        usingTimeout = false;
+        handle = env.requestAnimationFrame((timestamp) => {
+          handle = null;
+          const next = pending;
+          pending = null;
+          if (next) next(timestamp);
+        });
+      } else {
+        usingTimeout = true;
+        handle = env.setTimeout(() => {
+          handle = null;
+          usingTimeout = false;
+          const next = pending;
+          pending = null;
+          if (!next) return;
+          const now = env.performance && typeof env.performance.now === "function" ? env.performance.now() : Date.now();
+          next(now);
+        }, 16);
+      }
+    }
+    return { schedule, cancel };
+  }
+
+  // src/player/dom.ts
+  function closestSafe(target, selector) {
+    const candidate = target;
+    if (!candidate || typeof candidate.closest !== "function") return null;
+    try {
+      return candidate.closest(selector);
+    } catch {
+      return null;
+    }
+  }
+  function containsNode(parent, child) {
+    if (!child) return false;
+    try {
+      return parent.contains(child);
+    } catch {
+      return false;
+    }
+  }
+  function addListener(target, type, handler, options) {
+    try {
+      target.addEventListener(type, handler, options);
+    } catch {
+      try {
+        target.addEventListener(type, handler);
+      } catch {
+      }
+    }
+  }
+  function removeListener(target, type, handler) {
+    try {
+      target.removeEventListener(type, handler);
+    } catch {
+    }
+  }
+  function swallowRejection(result) {
+    if (!result || typeof result !== "object") return;
+    const candidate = result;
+    if (typeof candidate.catch === "function") candidate.catch(() => {
+    });
+  }
+  function isFullscreen(doc) {
+    const legacy = doc;
+    return Boolean(doc.fullscreenElement || legacy.webkitFullscreenElement);
+  }
+  function toggleFullscreen(doc, element) {
+    const legacyDoc = doc;
+    const legacyElement = element;
+    try {
+      if (isFullscreen(doc)) {
+        if (typeof doc.exitFullscreen === "function") swallowRejection(doc.exitFullscreen());
+        else if (typeof legacyDoc.webkitExitFullscreen === "function") {
+          swallowRejection(legacyDoc.webkitExitFullscreen());
+        }
+      } else if (typeof element.requestFullscreen === "function") {
+        swallowRejection(element.requestFullscreen());
+      } else if (typeof legacyElement.webkitRequestFullscreen === "function") {
+        swallowRejection(legacyElement.webkitRequestFullscreen());
+      }
+    } catch {
+    }
+  }
+  function focusElement(element) {
+    if (!element || typeof element.focus !== "function") return;
+    try {
+      element.focus({ preventScroll: true });
+    } catch {
+      try {
+        element.focus();
+      } catch {
+      }
+    }
+  }
+
+  // src/player/util.ts
+  function clamp(value, min, max) {
+    if (value < min) return min;
+    if (value > max) return max;
+    return value;
+  }
+  function formatTime(seconds) {
+    const total = Math.max(0, Math.floor(Number(seconds) || 0));
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor(total % 3600 / 60);
+    const secs = total % 60;
+    const paddedSecs = secs < 10 ? "0" + secs : String(secs);
+    if (hours > 0) {
+      const paddedMinutes = minutes < 10 ? "0" + minutes : String(minutes);
+      return hours + ":" + paddedMinutes + ":" + paddedSecs;
+    }
+    return minutes + ":" + paddedSecs;
+  }
+  function sceneDuration(scene) {
+    const duration = Number(scene?.duration);
+    return Number.isFinite(duration) && duration > 0 ? duration : 0;
+  }
+
+  // src/player/controls.ts
+  var HIDE_DELAY_MS = 2e3;
+  function createControls(env) {
+    const { doc, root, labels, mode, actions } = env;
+    let destroyed = false;
+    let hideTimer = null;
+    function createButton(action, label, icon) {
+      const button = doc.createElement("button");
+      button.type = "button";
+      button.className = "mashhad-button";
+      button.setAttribute("data-action", action);
+      button.setAttribute("aria-label", label);
+      button.title = label;
+      const iconEl = doc.createElement("span");
+      iconEl.className = "mashhad-icon";
+      iconEl.setAttribute("aria-hidden", "true");
+      iconEl.textContent = icon;
+      const textEl = doc.createElement("span");
+      textEl.className = "mashhad-sr-only";
+      textEl.textContent = label;
+      button.appendChild(iconEl);
+      button.appendChild(textEl);
+      return { button, icon: iconEl, text: textEl };
+    }
+    function setButtonLabel(parts, label) {
+      parts.button.setAttribute("aria-label", label);
+      parts.button.title = label;
+      parts.text.textContent = label;
+    }
+    function motionModeLabel(motionMode) {
+      if (motionMode === "smooth") return labels.motionSmooth;
+      if (motionMode === "reduced") return labels.motionReduced;
+      return labels.motionAuto;
+    }
+    const nav = doc.createElement("nav");
+    nav.className = "mashhad-controls";
+    nav.setAttribute("data-hidden", "false");
+    nav.setAttribute("aria-label", labels.controls);
+    nav.setAttribute("data-mode", mode);
+    nav.setAttribute("data-motion", "auto");
+    let playParts = null;
+    let seekInput = null;
+    let timeEl = null;
+    let motionParts = null;
+    const resetParts = createButton("reset", labels.reset, "↺");
+    const fullscreenParts = createButton("fullscreen", labels.fullscreen, "⤢");
+    const previousParts = env.navigation ? createButton("previous", labels.previous, "←") : null;
+    const nextParts = env.navigation ? createButton("next", labels.next, "→") : null;
+    const progress = env.navigation ? doc.createElement("span") : null;
+    if (progress) {
+      nav.setAttribute("data-navigation", "true");
+      progress.className = "mashhad-progress";
+      progress.setAttribute("aria-live", "polite");
+      progress.setAttribute("aria-atomic", "true");
+    }
+    if (mode === "animation") {
+      playParts = createButton("play", labels.play, "▶");
+      playParts.button.setAttribute("aria-pressed", "false");
+      seekInput = doc.createElement("input");
+      seekInput.type = "range";
+      seekInput.className = "mashhad-seek";
+      seekInput.setAttribute("data-action", "seek");
+      seekInput.min = "0";
+      seekInput.max = "0";
+      seekInput.step = "0.01";
+      seekInput.value = "0";
+      seekInput.setAttribute("aria-label", labels.seek);
+      timeEl = doc.createElement("span");
+      timeEl.className = "mashhad-time";
+      timeEl.textContent = formatTime(0) + " / " + formatTime(0);
+      motionParts = createButton("motion", labels.motion + ": " + motionModeLabel("auto"), "◐");
+      motionParts.button.setAttribute("data-motion", "auto");
+    }
+    if (playParts) nav.appendChild(playParts.button);
+    if (seekInput) nav.appendChild(seekInput);
+    if (timeEl) nav.appendChild(timeEl);
+    if (motionParts) nav.appendChild(motionParts.button);
+    if (previousParts) nav.appendChild(previousParts.button);
+    if (progress) nav.appendChild(progress);
+    if (nextParts) nav.appendChild(nextParts.button);
+    nav.appendChild(resetParts.button);
+    nav.appendChild(fullscreenParts.button);
+    function update(view) {
+      if (destroyed) return;
+      if (env.navigation && previousParts && nextParts && progress) {
+        const state = env.navigation.getState();
+        setButtonLabel(previousParts, state.previousLabel ?? labels.previous);
+        setButtonLabel(nextParts, state.nextLabel ?? labels.next);
+        for (const [parts, disabled] of [[previousParts, !state.canPrevious], [nextParts, !state.canNext]]) {
+          if (disabled && doc.activeElement === parts.button) root.focus({ preventScroll: true });
+          parts.button.disabled = disabled;
+        }
+        progress.textContent = `${state.current} / ${state.total}`;
+        progress.setAttribute("aria-label", state.progressLabel ?? progress.textContent);
+      }
+      if (playParts) {
+        const playLabel = view.playing ? labels.pause : labels.play;
+        setButtonLabel(playParts, playLabel);
+        playParts.icon.textContent = view.playing ? "❚❚" : "▶";
+        playParts.button.setAttribute("aria-pressed", view.playing ? "true" : "false");
+      }
+      if (seekInput) {
+        seekInput.max = String(view.duration);
+        seekInput.value = String(view.time);
+        seekInput.setAttribute(
+          "aria-valuetext",
+          formatTime(view.time) + " / " + formatTime(view.duration)
+        );
+      }
+      if (timeEl) timeEl.textContent = formatTime(view.time) + " / " + formatTime(view.duration);
+      if (motionParts) {
+        setButtonLabel(motionParts, labels.motion + ": " + motionModeLabel(view.motionMode));
+        motionParts.button.setAttribute("aria-pressed", view.reducedMotion ? "true" : "false");
+        motionParts.button.setAttribute("data-motion", view.motionMode);
+      }
+      nav.setAttribute("data-motion", view.motionMode);
+      const fullscreen = isFullscreen(doc);
+      setButtonLabel(fullscreenParts, fullscreen ? labels.exitFullscreen : labels.fullscreen);
+      fullscreenParts.button.setAttribute("aria-pressed", fullscreen ? "true" : "false");
+    }
+    function clearHideTimer() {
+      if (hideTimer !== null) {
+        scope.clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+    }
+    function controlsHaveFocus() {
+      return Boolean(nav.querySelector(":focus-visible"));
+    }
+    function restartHideTimer() {
+      clearHideTimer();
+      if (destroyed || !env.canAutoHide()) return;
+      if (controlsHaveFocus()) return;
+      hideTimer = scope.setTimeout(() => {
+        hideTimer = null;
+        if (!destroyed && env.canAutoHide() && !controlsHaveFocus()) {
+          if (nav.contains(doc.activeElement)) root.focus({ preventScroll: true });
+          nav.setAttribute("data-hidden", "true");
+          nav.setAttribute("aria-hidden", "true");
+        }
+      }, HIDE_DELAY_MS);
+    }
+    function show() {
+      if (destroyed) return;
+      nav.setAttribute("data-hidden", "false");
+      nav.setAttribute("aria-hidden", "false");
+      restartHideTimer();
+    }
+    function onNavClick(event) {
+      if (destroyed) return;
+      const button = closestSafe(event.target, "[data-action]");
+      if (!button || !containsNode(nav, button)) return;
+      const action = button.getAttribute("data-action");
+      if (action === "play") actions.togglePlay();
+      else if (action === "reset") actions.reset();
+      else if (action === "fullscreen") actions.toggleFullscreen();
+      else if (action === "motion") actions.cycleMotion();
+      else if (action === "previous" && env.navigation && previousParts && !previousParts.button.disabled) env.navigation.previous();
+      else if (action === "next" && env.navigation && nextParts && !nextParts.button.disabled) env.navigation.next();
+    }
+    function onSeek() {
+      if (destroyed || !seekInput) return;
+      actions.seek(parseFloat(seekInput.value));
+    }
+    function onFocusIn() {
+      show();
+    }
+    function onFocusOut(event) {
+      if (destroyed) return;
+      const view = doc.defaultView;
+      const FocusEventCtor = view?.FocusEvent;
+      const next = typeof FocusEventCtor === "function" ? event instanceof FocusEventCtor ? event.relatedTarget : null : "relatedTarget" in event ? event.relatedTarget : null;
+      if (!next || !containsNode(nav, next)) restartHideTimer();
+    }
+    function revealOnPointer() {
+      show();
+    }
+    addListener(nav, "click", onNavClick);
+    if (seekInput) {
+      addListener(seekInput, "input", onSeek);
+      addListener(seekInput, "change", onSeek);
+    }
+    addListener(root, "focusin", onFocusIn);
+    addListener(root, "focusout", onFocusOut);
+    if (mode === "animation") {
+      addListener(root, "pointermove", revealOnPointer, { passive: true });
+      addListener(root, "pointerdown", revealOnPointer, { passive: true });
+      addListener(root, "touchstart", revealOnPointer, { passive: true });
+    }
+    function destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      clearHideTimer();
+      removeListener(nav, "click", onNavClick);
+      if (seekInput) {
+        removeListener(seekInput, "input", onSeek);
+        removeListener(seekInput, "change", onSeek);
+      }
+      removeListener(root, "focusin", onFocusIn);
+      removeListener(root, "focusout", onFocusOut);
+      if (mode === "animation") {
+        removeListener(root, "pointermove", revealOnPointer);
+        removeListener(root, "pointerdown", revealOnPointer);
+        removeListener(root, "touchstart", revealOnPointer);
+      }
+      if (nav.parentNode === root) {
+        try {
+          root.removeChild(nav);
+        } catch {
+        }
+      } else if (typeof nav.remove === "function") {
+        try {
+          nav.remove();
+        } catch {
+        }
+      }
+    }
+    return { nav, seekInput, update, show, destroy };
+  }
+
+  // src/player/environment.ts
+  function resolveDocument(root) {
+    const doc = root.ownerDocument || scope.document;
+    if (!doc || typeof doc.createElement !== "function") {
+      throw new TypeError("Mashhad.mount: root must belong to a document");
+    }
+    return doc;
+  }
+  function createStageEnvironment(root, doc, handlers) {
+    let media = null;
+    try {
+      if (typeof scope.matchMedia === "function") {
+        media = scope.matchMedia("(prefers-reduced-motion: reduce)");
+      }
+    } catch {
+      media = null;
+    }
+    function onFullscreenChange() {
+      handlers.fullscreenChange();
+    }
+    function onMediaChange() {
+      handlers.motionPreferenceChange();
+    }
+    function measure() {
+      let rect = null;
+      try {
+        rect = typeof root.getBoundingClientRect === "function" ? root.getBoundingClientRect() : null;
+      } catch {
+        rect = null;
+      }
+      handlers.resize(root.clientWidth || rect && rect.width || 0, root.clientHeight || rect && rect.height || 0);
+    }
+    function onWindowResize() {
+      measure();
+    }
+    addListener(doc, "fullscreenchange", onFullscreenChange);
+    addListener(doc, "webkitfullscreenchange", onFullscreenChange);
+    if (media) {
+      try {
+        if (typeof media.addEventListener === "function") media.addEventListener("change", onMediaChange);
+        else if (typeof media.addListener === "function") media.addListener(onMediaChange);
+      } catch {
+      }
+    }
+    let resizeObserver = null;
+    const Observer = scope.ResizeObserver;
+    if (typeof Observer === "function") {
+      try {
+        resizeObserver = new Observer((entries) => {
+          const entry = entries[0];
+          if (entry && entry.contentRect) handlers.resize(entry.contentRect.width, entry.contentRect.height);
+          else measure();
+        });
+        resizeObserver.observe(root);
+      } catch {
+        resizeObserver = null;
+      }
+    }
+    if (!resizeObserver && typeof scope.addEventListener === "function") {
+      scope.addEventListener("resize", onWindowResize);
+    }
+    let destroyed = false;
+    function destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      removeListener(doc, "fullscreenchange", onFullscreenChange);
+      removeListener(doc, "webkitfullscreenchange", onFullscreenChange);
+      if (media) {
+        try {
+          if (typeof media.removeEventListener === "function") media.removeEventListener("change", onMediaChange);
+          else if (typeof media.removeListener === "function") media.removeListener(onMediaChange);
+        } catch {
+        }
+      }
+      if (resizeObserver) {
+        try {
+          resizeObserver.disconnect();
+        } catch {
+        }
+        resizeObserver = null;
+      }
+      if (typeof scope.removeEventListener === "function") {
+        scope.removeEventListener("resize", onWindowResize);
+      }
+    }
+    return {
+      get reducedMotion() {
+        return Boolean(media && media.matches);
+      },
+      measure,
+      toggleFullscreen() {
+        toggleFullscreen(doc, root);
+      },
+      destroy
+    };
+  }
+
+  // src/player/guided.ts
+  function createGuidedBridge(engine, host) {
+    const state = { engine, panel: null, interaction: null };
+    function activeIndex() {
+      const active = engine.active;
+      return active === void 0 || active === null ? null : active;
+    }
+    function hasInteraction() {
+      return state.interaction !== null;
+    }
+    function closeInteraction() {
+      const record = state.interaction;
+      if (!record) return;
+      state.interaction = null;
+      if (record.cleaned) return;
+      record.cleaned = true;
+      if (record.cleanup) {
+        try {
+          record.cleanup();
+        } catch {
+        }
+      }
+    }
+    function syncInteraction() {
+      const active = activeIndex();
+      let record = state.interaction;
+      if (record && record.index !== active) {
+        closeInteraction();
+        record = null;
+      }
+      if (record || active === null) return;
+      const checkpoints = engine.checkpoints || [];
+      const checkpoint = checkpoints[active];
+      if (!checkpoint || checkpoint.kind !== "interaction") return;
+      if (typeof host.scene.beginInteraction !== "function") {
+        engine.complete();
+        return;
+      }
+      if (checkpoint.resetsSimulation === true && typeof host.scene.reset === "function") {
+        host.scene.reset();
+      }
+      host.drawCurrent();
+      const current = { index: active, cleanup: null, cleaned: false };
+      state.interaction = current;
+      const done = () => {
+        if (host.isDestroyed() || state.interaction !== current) return;
+        engine.complete();
+        sync();
+      };
+      const cleanup = host.scene.beginInteraction(checkpoint, done);
+      if (typeof cleanup === "function") {
+        if (state.interaction === current) {
+          current.cleanup = cleanup;
+        } else if (!current.cleaned) {
+          current.cleaned = true;
+          try {
+            cleanup();
+          } catch {
+          }
+        }
+      }
+    }
+    function renderPanel(focusHeading) {
+      const panel = state.panel;
+      if (!panel) return;
+      panel.render(engine, focusHeading);
+    }
+    function sync(focusHeading = false) {
+      const duration = host.duration();
+      const value = Number(engine.time);
+      if (Number.isFinite(value)) host.setTime(clamp(value, 0, duration));
+      const playing = Boolean(engine.playing);
+      host.setPlaying(playing);
+      if (!playing) host.clearTimestamp();
+      syncInteraction();
+      host.drawCurrent();
+      host.updateUI();
+      host.showControls();
+      renderPanel(focusHeading);
+    }
+    function settle(focusHeading = false) {
+      sync(focusHeading);
+      if (host.isDestroyed()) return;
+      if (engine.playing) {
+        host.clearTimestamp();
+        host.scheduleFrame();
+      } else {
+        host.cancelFrame();
+      }
+    }
+    function dispatch(action, value) {
+      if (host.isDestroyed()) return;
+      if (action === "submit") {
+        if (value !== void 0) engine.submit(value);
+      } else if (action === "reveal") {
+        engine.reveal();
+      } else if (action === "retry") {
+        engine.retry();
+        settle(true);
+        return;
+      } else if (action === "continue") {
+        engine.continue();
+      } else {
+        return;
+      }
+      settle();
+    }
+    function run(action, focusHeading = false) {
+      if (host.isDestroyed()) return;
+      action();
+      settle(focusHeading);
+    }
+    function replay() {
+      run(() => engine.replay());
+    }
+    function retry() {
+      run(() => engine.retry(), true);
+    }
+    function setPacing(value) {
+      const focusHeading = host.panelHasFocus();
+      run(() => engine.setPacing(value), focusHeading);
+    }
+    function submit(index) {
+      run(() => engine.submit(index));
+    }
+    function reveal() {
+      run(() => engine.reveal());
+    }
+    function complete() {
+      run(() => engine.complete());
+    }
+    function continuePlayback() {
+      run(() => engine.continue());
+    }
+    function mountPanel(root, nav, labels, namespace) {
+      if (!namespace || typeof namespace.mount !== "function") return;
+      state.panel = namespace.mount(root, nav, labels, dispatch);
+    }
+    function destroy() {
+      closeInteraction();
+      const panel = state.panel;
+      state.panel = null;
+      if (panel) {
+        try {
+          panel.destroy();
+        } catch {
+        }
+      }
+    }
+    return {
+      engine,
+      activeIndex,
+      hasInteraction,
+      sync,
+      settle,
+      dispatch,
+      replay,
+      retry,
+      setPacing,
+      submit,
+      reveal,
+      complete,
+      continue: continuePlayback,
+      releaseInteraction: closeInteraction,
+      mountPanel,
+      destroy
+    };
+  }
+
+  // src/player/keyboard.ts
+  var SEEK_STEP_SECONDS = 5;
+  function isKeyboardEvent(event, root) {
+    const view = root.ownerDocument?.defaultView;
+    const KeyboardEventCtor = view?.KeyboardEvent;
+    if (typeof KeyboardEventCtor === "function") return event instanceof KeyboardEventCtor;
+    return typeof event.key === "string";
+  }
+  function isInteractiveSceneTarget(target, root) {
+    if (!target || target === root) return false;
+    const element = target;
+    const tag = element && element.tagName ? String(element.tagName).toUpperCase() : "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+    if (element && element.isContentEditable) return true;
+    return Boolean(closestSafe(
+      target,
+      'button, a, [role="slider"], [role="button"], [role="textbox"], [tabindex]'
+    ));
+  }
+  function bindKeyboard(root, nav, seekInput, mode, handlers) {
+    function onKeyDown(event) {
+      if (!isKeyboardEvent(event, root)) return;
+      if (event.defaultPrevented || event.isComposing) return;
+      const target = event.target;
+      const insideControls = containsNode(nav, target);
+      if (closestSafe(target, "[data-guided-panel]")) return;
+      if (target === seekInput) {
+        handlers.showControls();
+        return;
+      }
+      if (!insideControls && isInteractiveSceneTarget(target, root)) return;
+      if (handlers.isInteractionActive() && !insideControls) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const keyValue = event.key || "";
+      const lower = keyValue.length === 1 ? keyValue.toLowerCase() : keyValue;
+      if (mode === "animation") {
+        if (keyValue === " " || keyValue === "Spacebar" || event.code === "Space") {
+          if (insideControls) return;
+          event.preventDefault();
+          handlers.togglePlay();
+          return;
+        }
+        if (keyValue === "ArrowRight") {
+          event.preventDefault();
+          handlers.seekRelative(SEEK_STEP_SECONDS);
+          return;
+        }
+        if (keyValue === "ArrowLeft") {
+          event.preventDefault();
+          handlers.seekRelative(-SEEK_STEP_SECONDS);
+          return;
+        }
+        if (keyValue === "Home") {
+          event.preventDefault();
+          handlers.seek(0);
+          return;
+        }
+        if (keyValue === "End") {
+          event.preventDefault();
+          handlers.seek(handlers.duration());
+          return;
+        }
+        if (lower === "r") {
+          handlers.reset();
+          return;
+        }
+        if (lower === "f") {
+          handlers.toggleFullscreen();
+          return;
+        }
+        if (lower === "m") {
+          handlers.cycleMotion();
+          return;
+        }
+      } else {
+        if (keyValue === "ArrowLeft" && handlers.previous) {
+          event.preventDefault();
+          handlers.previous();
+          return;
+        }
+        if (keyValue === "ArrowRight" && handlers.next) {
+          event.preventDefault();
+          handlers.next();
+          return;
+        }
+        if (lower === "r") {
+          handlers.reset();
+          return;
+        }
+        if (lower === "f") {
+          handlers.toggleFullscreen();
+          return;
+        }
+      }
+      if (mode === "animation") handlers.showControls();
+    }
+    addListener(root, "keydown", onKeyDown);
+    return () => removeListener(root, "keydown", onKeyDown);
+  }
+
+  // src/player/lifecycle.ts
+  var instances = /* @__PURE__ */ new WeakMap();
+  var autoTabIndex = /* @__PURE__ */ new WeakMap();
+  function destroyPreviousInstance(root) {
+    const previous2 = instances.get(root);
+    if (previous2 && typeof previous2.destroy === "function") previous2.destroy();
+  }
+  function registerInstance(root, player) {
+    instances.set(root, player);
+  }
+  function unregisterInstance(root, player) {
+    if (instances.get(root) === player) instances.delete(root);
+  }
+  function acquireStageTabIndex(root) {
+    let rootHadTabIndex = false;
+    try {
+      rootHadTabIndex = root.hasAttribute("tabindex");
+    } catch {
+      rootHadTabIndex = false;
+    }
+    let tabIndexRestored = false;
+    const leftoverTabIndex = autoTabIndex.get(root);
+    autoTabIndex.delete(root);
+    if (leftoverTabIndex !== void 0) {
+      let currentTabIndex = null;
+      try {
+        currentTabIndex = root.getAttribute("tabindex");
+      } catch {
+        currentTabIndex = null;
+      }
+      if (currentTabIndex === leftoverTabIndex) {
+        rootHadTabIndex = false;
+        try {
+          root.setAttribute("tabindex", "0");
+          tabIndexRestored = true;
+        } catch {
+          try {
+            root.removeAttribute("tabindex");
+          } catch {
+          }
+        }
+      }
+    }
+    if (!rootHadTabIndex && !tabIndexRestored) {
+      try {
+        root.setAttribute("tabindex", "0");
+      } catch {
+      }
+    }
+    return rootHadTabIndex;
+  }
+  function releaseStageTabIndex(root, rootHadTabIndex, keepFocus) {
+    if (rootHadTabIndex) return;
+    try {
+      if (keepFocus) {
+        root.setAttribute("tabindex", "-1");
+        autoTabIndex.set(root, "-1");
+      } else {
+        root.removeAttribute("tabindex");
+      }
+    } catch {
+    }
+  }
+
+  // src/player/labels.ts
+  var DEFAULT_LABELS = {
+    play: "Play",
+    pause: "Pause",
+    reset: "Reset",
+    fullscreen: "Fullscreen",
+    exitFullscreen: "Exit fullscreen",
+    seek: "Seek",
+    motion: "Motion",
+    motionAuto: "Auto",
+    motionSmooth: "Smooth",
+    motionReduced: "Reduced",
+    controls: "Player controls",
+    previous: "Previous",
+    next: "Next"
+  };
+  function resolveLabels(overrides) {
+    const labels = {};
+    for (const [key, value] of Object.entries(DEFAULT_LABELS)) labels[key] = value;
+    if (overrides && typeof overrides === "object") {
+      for (const key of Object.keys(overrides)) {
+        const value = overrides[key];
+        if (value !== void 0) labels[key] = String(value);
+      }
+    }
+    if (!overrides?.exitFullscreen && overrides?.fullscreenExit) {
+      labels.exitFullscreen = String(overrides.fullscreenExit);
+    }
+    if (!overrides?.motionAuto && overrides?.auto) labels.motionAuto = String(overrides.auto);
+    if (!overrides?.motionSmooth && overrides?.smooth) labels.motionSmooth = String(overrides.smooth);
+    if (!overrides?.motionReduced && overrides?.reduced) labels.motionReduced = String(overrides.reduced);
+    return labels;
+  }
+
+  // src/player/mount.ts
+  function isMotionMode(value) {
+    return value === "auto" || value === "smooth" || value === "reduced";
+  }
+  function mount(root, scene, options) {
+    if (!root || typeof root !== "object" || typeof root.appendChild !== "function") {
+      throw new TypeError("Mashhad.mount: root must be a DOM element");
+    }
+    if (!scene || typeof scene !== "object" && typeof scene !== "function") {
+      throw new TypeError("Mashhad.mount: scene is required");
+    }
+    let opts;
+    if (options === void 0 || options === null) opts = {};
+    else if (typeof options !== "object") throw new TypeError("Mashhad.mount: options must be an object");
+    else opts = options;
+    const requestedMode = opts.mode;
+    let mode;
+    if (requestedMode === void 0 || requestedMode === null) {
+      mode = typeof scene.draw === "function" && sceneDuration(scene) > 0 ? "animation" : "interactive";
+    } else {
+      mode = requestedMode;
+    }
+    if (mode !== "interactive" && mode !== "animation") {
+      throw new RangeError('Mashhad.mount: unsupported mode "' + String(mode) + '"');
+    }
+    if (opts.navigation != null && (mode !== "interactive" || typeof opts.navigation.getState !== "function" || typeof opts.navigation.previous !== "function" || typeof opts.navigation.next !== "function")) {
+      throw new TypeError("Mashhad.mount: navigation requires interactive mode and getState, previous and next functions");
+    }
+    if (mode === "animation") {
+      if (typeof scene.draw !== "function") {
+        throw new TypeError("Mashhad.mount: animation scenes must provide draw(seconds, state)");
+      }
+      if (!(sceneDuration(scene) > 0)) {
+        throw new TypeError("Mashhad.mount: animation scenes must provide a positive finite duration (seconds)");
+      }
+    }
+    const doc = resolveDocument(root);
+    const labels = resolveLabels(opts.labels ?? opts.label);
+    let guidedEngine = null;
+    if (opts.guided !== void 0 && opts.guided !== null) {
+      if (mode !== "animation") {
+        throw new TypeError("Mashhad.mount: guided experiences require animation mode");
+      }
+      const guidedNamespace = scope.MashhadGuided;
+      if (!guidedNamespace || typeof guidedNamespace.create !== "function") {
+        throw new TypeError("Mashhad.mount: guided experiences require MashhadGuided (load guided.js first)");
+      }
+      guidedEngine = guidedNamespace.create(opts.guided, sceneDuration(scene));
+    }
+    destroyPreviousInstance(root);
+    let motionMode = "auto";
+    let requestedMotion = opts.motion ?? opts.motionMode ?? opts.reducedMotionMode;
+    if (typeof opts.reducedMotion === "boolean") {
+      requestedMotion = opts.reducedMotion ? "reduced" : "smooth";
+    }
+    if (isMotionMode(requestedMotion)) motionMode = requestedMotion;
+    let destroyed = false;
+    let playing = false;
+    let currentTime = 0;
+    let lastTimestamp = null;
+    let lastWidth = null;
+    let lastHeight = null;
+    let guidedBridge = null;
+    let controls;
+    let stopKeyboard = null;
+    const environment = createStageEnvironment(root, doc, {
+      fullscreenChange: () => {
+        if (destroyed) return;
+        updateUI();
+        notifyResize();
+        showControls();
+      },
+      motionPreferenceChange: () => {
+        if (destroyed) return;
+        updateUI();
+        if (mode === "animation" && motionMode === "auto") drawCurrent();
+      },
+      resize: (width, height) => {
+        if (destroyed) return;
+        notifyResizeWith(width, height);
+      }
+    });
+    const rootHadTabIndex = acquireStageTabIndex(root);
+    const clock = createClock(scope);
+    function duration() {
+      return sceneDuration(scene);
+    }
+    function effectiveReducedMotion() {
+      if (motionMode === "reduced") return true;
+      if (motionMode === "smooth") return false;
+      return environment.reducedMotion;
+    }
+    function drawCurrent() {
+      if (destroyed || mode !== "animation") return;
+      if (guidedBridge && guidedBridge.hasInteraction()) return;
+      if (typeof scene.draw !== "function") {
+        throw new TypeError("Mashhad.mount: animation scenes must provide draw(seconds, state)");
+      }
+      scene.draw(currentTime, { reducedMotion: effectiveReducedMotion() });
+    }
+    function updateUI() {
+      controls.update({
+        playing,
+        time: currentTime,
+        duration: duration(),
+        motionMode,
+        reducedMotion: effectiveReducedMotion()
+      });
+    }
+    function showControls() {
+      controls.show();
+    }
+    function refreshChrome() {
+      updateUI();
+      showControls();
+    }
+    function cancelFrame() {
+      clock.cancel();
+    }
+    function scheduleFrame() {
+      clock.schedule(tick);
+    }
+    function consumeDelta(timestamp) {
+      if (lastTimestamp === null) lastTimestamp = timestamp;
+      let delta = (Number(timestamp) - lastTimestamp) / 1e3;
+      lastTimestamp = Number(timestamp);
+      if (!(delta > 0)) delta = 0;
+      return Math.min(delta, 1);
+    }
+    function advanceTimeline(delta) {
+      const total = duration();
+      currentTime += delta;
+      if (total > 0 && currentTime >= total) {
+        currentTime = total;
+        playing = false;
+        lastTimestamp = null;
+        drawCurrent();
+        refreshChrome();
+        return false;
+      }
+      drawCurrent();
+      updateUI();
+      return true;
+    }
+    function tick(timestamp) {
+      if (destroyed || !playing) return;
+      const delta = consumeDelta(timestamp);
+      if (guidedBridge) {
+        guidedBridge.engine.tick(Math.min(currentTime + delta, duration()));
+        guidedBridge.sync();
+      } else if (!advanceTimeline(delta)) {
+        return;
+      }
+      if (playing && !destroyed) scheduleFrame();
+    }
+    function play() {
+      if (destroyed || mode !== "animation" || playing) return;
+      if (guidedBridge) {
+        guidedBridge.engine.play();
+        guidedBridge.settle();
+        return;
+      }
+      const total = duration();
+      if (total > 0 && currentTime >= total) currentTime = 0;
+      playing = true;
+      lastTimestamp = null;
+      refreshChrome();
+      scheduleFrame();
+    }
+    function pause() {
+      if (destroyed) return;
+      if (guidedBridge) {
+        guidedBridge.engine.pause();
+        guidedBridge.settle();
+        return;
+      }
+      playing = false;
+      lastTimestamp = null;
+      cancelFrame();
+      refreshChrome();
+    }
+    function seek(seconds) {
+      if (destroyed || mode !== "animation") return;
+      const value = Number(seconds);
+      if (!Number.isFinite(value)) return;
+      if (guidedBridge) {
+        const before = guidedBridge.activeIndex();
+        guidedBridge.engine.seek(clamp(value, 0, duration()));
+        const after = guidedBridge.activeIndex();
+        guidedBridge.settle(after !== null && after !== before);
+        return;
+      }
+      const total = duration();
+      currentTime = clamp(value, 0, total);
+      lastTimestamp = null;
+      if (playing && total > 0 && currentTime >= total) {
+        playing = false;
+        cancelFrame();
+      }
+      drawCurrent();
+      refreshChrome();
+    }
+    function reset() {
+      if (destroyed) return;
+      if (guidedBridge) {
+        cancelFrame();
+        lastTimestamp = null;
+        guidedBridge.engine.reset();
+        guidedBridge.releaseInteraction();
+        if (typeof scene.reset === "function") scene.reset();
+        guidedBridge.settle();
+        return;
+      }
+      playing = false;
+      lastTimestamp = null;
+      cancelFrame();
+      currentTime = 0;
+      if (typeof scene.reset === "function") scene.reset();
+      if (mode === "animation") {
+        drawCurrent();
+      } else if (typeof scene.reset !== "function" && typeof scene.draw === "function") {
+        scene.draw(0, { reducedMotion: effectiveReducedMotion() });
+      }
+      refreshChrome();
+    }
+    function notifyResizeWith(width, height) {
+      if (destroyed || typeof scene.resize !== "function") return;
+      const w = Math.round(Number(width) || 0);
+      const h = Math.round(Number(height) || 0);
+      if (w === lastWidth && h === lastHeight) return;
+      lastWidth = w;
+      lastHeight = h;
+      scene.resize(w, h);
+    }
+    function notifyResize() {
+      environment.measure();
+    }
+    function toggleFullscreen2() {
+      if (destroyed) return;
+      environment.toggleFullscreen();
+      showControls();
+    }
+    function cycleMotion() {
+      if (destroyed || mode !== "animation") return;
+      if (motionMode === "auto") motionMode = "smooth";
+      else if (motionMode === "smooth") motionMode = "reduced";
+      else motionMode = "auto";
+      updateUI();
+      drawCurrent();
+      showControls();
+    }
+    function togglePlay() {
+      if (playing) pause();
+      else play();
+    }
+    const actions = {
+      togglePlay: () => togglePlay(),
+      reset: () => reset(),
+      toggleFullscreen: () => toggleFullscreen2(),
+      cycleMotion: () => cycleMotion(),
+      seek: (seconds) => seek(seconds)
+    };
+    controls = createControls({
+      doc,
+      root,
+      labels,
+      mode,
+      navigation: opts.navigation,
+      actions,
+      canAutoHide: () => playing && mode === "animation" && (!guidedBridge || guidedBridge.activeIndex() === null)
+    });
+    if (guidedEngine) {
+      guidedBridge = createGuidedBridge(guidedEngine, {
+        scene,
+        duration,
+        setTime: (value) => {
+          currentTime = value;
+        },
+        setPlaying: (value) => {
+          playing = value;
+        },
+        clearTimestamp: () => {
+          lastTimestamp = null;
+        },
+        drawCurrent,
+        updateUI,
+        showControls,
+        scheduleFrame,
+        cancelFrame,
+        panelHasFocus: () => Boolean(closestSafe(doc.activeElement, "[data-guided-panel]")),
+        isDestroyed: () => destroyed
+      });
+    }
+    const api = createPlayerApi({
+      play,
+      pause,
+      seek,
+      reset,
+      destroy,
+      time: () => currentTime,
+      playing: () => playing,
+      guided: () => guidedBridge
+    });
+    if (opts.navigation) api.updateNavigation = () => {
+      if (!destroyed) updateUI();
+    };
+    root.appendChild(controls.nav);
+    if (guidedBridge) {
+      guidedBridge.mountPanel(root, controls.nav, labels, scope.MashhadGuidedPanel);
+    }
+    registerInstance(root, api);
+    stopKeyboard = bindKeyboard(root, controls.nav, controls.seekInput, mode, {
+      togglePlay,
+      seek,
+      seekRelative: (deltaSeconds) => seek(currentTime + deltaSeconds),
+      duration,
+      reset,
+      toggleFullscreen: toggleFullscreen2,
+      cycleMotion,
+      showControls,
+      previous: opts.navigation ? () => {
+        if (opts.navigation?.getState().canPrevious) opts.navigation.previous();
+      } : void 0,
+      next: opts.navigation ? () => {
+        if (opts.navigation?.getState().canNext) opts.navigation.next();
+      } : void 0,
+      isInteractionActive: () => Boolean(guidedBridge && guidedBridge.hasInteraction())
+    });
+    updateUI();
+    notifyResize();
+    if (guidedBridge) guidedBridge.sync();
+    else if (mode === "animation") drawCurrent();
+    function destroy() {
+      if (destroyed) return;
+      let hadFocusInside = false;
+      let hadRootFocus = false;
+      let guidedPanelElement = null;
+      try {
+        guidedPanelElement = root.querySelector("[data-guided-panel]");
+        hadFocusInside = Boolean(doc.activeElement && (controls.nav.contains(doc.activeElement) || guidedPanelElement && guidedPanelElement.contains(doc.activeElement)));
+        hadRootFocus = doc.activeElement === root;
+      } catch {
+        hadFocusInside = false;
+        hadRootFocus = false;
+      }
+      const keepFocus = hadFocusInside || hadRootFocus;
+      destroyed = true;
+      playing = false;
+      lastTimestamp = null;
+      cancelFrame();
+      if (guidedBridge) {
+        guidedBridge.destroy();
+        guidedBridge = null;
+      }
+      if (stopKeyboard) {
+        stopKeyboard();
+        stopKeyboard = null;
+      }
+      environment.destroy();
+      controls.destroy();
+      unregisterInstance(root, api);
+      if (hadFocusInside) focusElement(root);
+      releaseStageTabIndex(root, rootHadTabIndex, keepFocus);
+    }
+    return api;
+  }
+
+  // src/player/index.ts
+  var previous = scope.Mashhad && typeof scope.Mashhad === "object" ? scope.Mashhad : {};
+  var mashhad = {};
+  for (const key of Object.keys(previous)) mashhad[key] = previous[key];
+  mashhad.mount = mount;
+  scope.Mashhad = mashhad;
+})();
+</script><script>
+(() => {
+'use strict';
+if(new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');
+const $=id=>document.getElementById(id), plot=$('plot'), degree=$('degree'), center=$('center'), probe=$('probe'), s={n:1,a:0,x:2}, xmin=-2*Math.PI,xmax=2*Math.PI,ymin=-2.25,ymax=2.25,tol=.1;
+function coeff(k,a){let f=1;for(let i=2;i<=k;i++)f*=i;return [Math.sin(a),Math.cos(a),-Math.sin(a),-Math.cos(a)][k%4]/f}
+function poly(x,n,a){let y=0;for(let k=n;k>=0;k--)y=y*(x-a)+coeff(k,a);return y}
+const format=(x,digits=3)=>Math.abs(x)<.5*10**(-digits)?'0':Math.abs(x)>1e4?x.toExponential(2):Number(x.toFixed(digits)).toString();
+function formula(){
+const superscript=n=>String(n).split('').map(k=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(k)]).join('');
+if(Math.abs(s.a)<1e-10){
+let terms=[];
+for(let k=1;k<=s.n;k+=2){let t=k===1?'x':'x'+superscript(k)+'/'+k+'!';terms.push((k%4===1?' + ':' − ')+t)}
+return 'P'+s.n+'(x) = '+(terms.join('').replace(/^ \+ /,'')||'0');
+}
+let out=[];for(let k=0;k<=s.n;k++){let c=coeff(k,s.a);if(Math.abs(c)<1e-15)continue;let mag=Math.abs(c),t=Math.abs(s.a)<1e-10?'x':'(x '+(s.a>=0?'−':'+')+' '+format(Math.abs(s.a),2)+')',v=k===0?'':t+(k>1?'^'+k:'');let num=Math.abs(mag-1)<1e-13&&k>0?'':mag<.001?mag.toExponential(2):format(mag,5);out.push((c<0?' − ':' + ')+num+v)}return 'P'+s.n+'(x) = '+(out.join('').replace(/^ \+ /,'')||'0')}
+let geom=null;
+function render(){
+  const highest=Array.from({length:s.n+1},(_,k)=>k).filter(k=>Math.abs(coeff(k,s.a))>1e-14).pop();
+  $('degree-note').textContent='Taylor order '+s.n+'; '+(highest===undefined?'zero polynomial': 'effective degree '+highest)+'. Coefficients away from a=0 are rounded for display.';
+  const w=Math.max(240,Math.round(plot.clientWidth||700)),h=Math.max(200,Math.round(plot.clientHeight||400)),pad={l:29,r:22,t:22,b:32},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;
+  const X=x=>pad.l+(x-xmin)/(xmax-xmin)*pw,Y=y=>pad.t+(ymax-y)/(ymax-ymin)*ph;
+  geom={w,h,pad,pw,ph,X,Y};plot.setAttribute('viewBox','0 0 '+w+' '+h);
+  const path=f=>{let d='';for(let i=0;i<=800;i++){const x=xmin+(xmax-xmin)*i/800,y=Math.max(-100,Math.min(100,f(x)));d+=(i?'L':'M')+X(x).toFixed(2)+' '+Y(y).toFixed(2)}return d};
+  const er=x=>Math.abs(Math.sin(x)-poly(x,s.n,s.a));let lo=s.a,hi=s.a,step=.005;while(lo-step>=xmin&&er(lo-step)<=tol)lo-=step;while(hi+step<=xmax&&er(hi+step)<=tol)hi+=step;
+  const grid=[];for(let i=-4;i<=4;i++){let x=i*Math.PI/2;grid.push('<line class="grid" x1="'+X(x)+'" y1="'+pad.t+'" x2="'+X(x)+'" y2="'+(h-pad.b)+'"/>'+(w>530||i%2===0?'<text class="chart-label" x="'+X(x)+'" y="'+(h-12)+'" text-anchor="middle">'+(['−2π','−3π/2','−π','−π/2','0','π/2','π','3π/2','2π'][i+4])+'</text>':''))}
+  for(let i=-2;i<=2;i++){grid.push('<line class="grid" x1="'+pad.l+'" y1="'+Y(i)+'" x2="'+(w-pad.r)+'" y2="'+Y(i)+'"/><text class="chart-label" text-anchor="end" x="'+(pad.l-8)+'" y="'+(Y(i)+4)+'">'+i+'</text>')}
+  let p=poly(s.x,s.n,s.a),yA=Math.sin(s.a),yX=Math.sin(s.x),xp=X(s.x),xa=X(s.a),pclip=Math.max(ymin,Math.min(ymax,p));
+  plot.innerHTML='<title>Original sine function, polynomial, expansion point and error probe</title><defs><clipPath id="chartClip"><rect x="'+pad.l+'" y="'+pad.t+'" width="'+pw+'" height="'+ph+'"/></clipPath></defs><g clip-path="url(#chartClip)"><rect x="'+X(lo)+'" y="'+pad.t+'" width="'+Math.max(0,X(hi)-X(lo))+'" height="'+ph+'" fill="#dcebd7"/>'+grid.filter(x=>!x.startsWith('<text')).join('')+'<line class="axis" x1="'+X(0)+'" y1="'+pad.t+'" x2="'+X(0)+'" y2="'+(h-pad.b)+'"/><line class="axis" x1="'+pad.l+'" y1="'+Y(0)+'" x2="'+(w-pad.r)+'" y2="'+Y(0)+'"/><path class="curve" d="'+path(Math.sin)+'"/><path class="approx" d="'+path(x=>poly(x,s.n,s.a))+'"/><line x1="'+xp+'" x2="'+xp+'" y1="'+pad.t+'" y2="'+(h-pad.b)+'" stroke="#647984" stroke-dasharray="4 5"/><line x1="'+xp+'" x2="'+xp+'" y1="'+Y(yX)+'" y2="'+Y(pclip)+'" stroke="#9d661e" stroke-width="3"/><circle cx="'+xp+'" cy="'+Y(yX)+'" r="5" fill="#12685d"/>'+(Math.abs(p)<=ymax?'<circle cx="'+xp+'" cy="'+Y(p)+'" r="5" fill="#d68b22"/>':'')+'<line x1="'+xa+'" x2="'+xa+'" y1="'+pad.t+'" y2="'+(h-pad.b)+'" stroke="#ac6419" stroke-dasharray="3 4"/></g>'+grid.map(x=>x.match(/<text[\s\S]*?<\/text>/)?.[0]||'').join('')+'<circle id="anchorHandle" class="anchor" cx="'+xa+'" cy="'+Y(yA)+'" r="9" fill="#ac6419" stroke="white" stroke-width="2.5"/><circle id="anchorHit" class="anchor" cx="'+xa+'" cy="'+Y(yA)+'" r="22" fill="transparent"/><text class="chart-label" x="'+Math.max(pad.l+6,Math.min(w-80,xa+12))+'" y="'+Math.max(pad.t+12,Y(yA)-14)+'" font-weight="700">a = '+format(s.a,2)+'</text><text class="chart-label" x="'+Math.max(pad.l+4,Math.min(w-65,xp+7))+'" y="'+(pad.t+12)+'">probe x</text>';
+  if(matchMedia('(max-width:980px)').matches){
+    for(const t of plot.querySelectorAll('text')) if(t.textContent.startsWith('a =')||t.textContent==='probe x')t.remove();
+  }
+  $('degree-v').value=s.n;$('center-v').value=format(s.a,2);$('probe-v').value=format(s.x,2);$('formula').value=formula();$('actual').value=format(yX);$('approxval').value=format(p);$('error').value=(Math.abs(yX-p)>0&&Math.abs(yX-p)<.0001?Math.abs(yX-p).toExponential(2):format(Math.abs(yX-p),4));$('insight').textContent='Sampled region with error ≤ 0.10: ['+format(lo,2)+', '+format(hi,2)+'].';
+  for(const k of ['n','a','x']){
+    const el=$('m'+k);
+    el.value=s[k];
+    const val=k==='a'&&Math.abs(s.a-Math.PI/2)<1e-12?'π/2':k==='a'&&Math.abs(s.a+Math.PI/2)<1e-12?'−π/2':format(s[k],2);
+    $('m'+k+'v').textContent=val;
+    el.setAttribute('aria-valuetext',val);
+  }
+  $('mxout').textContent=$('mxv').textContent;
+  $('me').textContent=$('error').value;
+  $('comparisonM').textContent='At x = '+format(s.x,2)+', sine is approximately '+format(yX,7)+' and the polynomial is approximately '+format(p,7)+'.';
+  $('mf').textContent=$('formula').value;
+  $('noteM').textContent=$('degree-note').textContent;
+  $('regionM').textContent=$('insight').textContent;
+if(document.documentElement.lang==='ar'){
+const ltr=v=>'⁦'+v+'⁩';
+$('degree-note').textContent='رتبة التقريب '+s.n+'، '+(highest===undefined?'كثيرة الحدود صفرية':'الدرجة الفعلية '+highest)+'. عند التوسّع حول نقطة غير الصفر تُعرض المعاملات بالتقريب.';
+$('noteM').textContent=$('degree-note').textContent;
+$('insight').textContent='المجال التقديري الذي لا يتجاوز فيه الخطأ المطلق 0.10 هو '+ltr('['+format(lo,2)+', '+format(hi,2)+']')+'.';
+$('regionM').textContent=$('insight').textContent;
+$('comparisonM').textContent='عند '+ltr('x = '+format(s.x,2))+'، قيمة الجيب بالتقريب '+ltr(format(yX,7))+'، وقيمة كثيرة الحدود بالتقريب '+ltr(format(p,7))+'.';
+}
+  document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.n)===s.n)));
+  document.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(Number(b.dataset.a)-s.a)<.006)));
+}
+function reset(){s.n=1;s.a=0;s.x=2;degree.value=1;center.value=0;probe.value=2;render()}
+$('resetM').onclick=reset;
+for(const [key,target] of [['ma',center],['mn',degree],['mx',probe]]){
+  $(key).oninput=()=>{target.value=$(key).value;target.dispatchEvent(new Event('input'))}
+}
+degree.addEventListener('input',()=>{s.n=Number(degree.value);render()});
+center.addEventListener('input',()=>{s.a=Number(center.value);render()});
+probe.addEventListener('input',()=>{s.x=Number(probe.value);render()});
+for(const b of document.querySelectorAll('[data-n]'))b.addEventListener('click',()=>{s.n=Number(b.dataset.n);degree.value=s.n;render()});
+for(const b of document.querySelectorAll('[data-a]'))b.addEventListener('click',()=>{s.a=Number(b.dataset.a);center.value=String(s.a);render()});
+let drag=null;plot.addEventListener('pointerdown',e=>{if(!e.target.matches('#anchorHandle,#anchorHit'))return;drag=e.pointerId;plot.setPointerCapture(drag);e.preventDefault()});
+plot.addEventListener('pointermove',e=>{if(e.pointerId!==drag||!geom)return;const b=plot.getBoundingClientRect(),xx=(e.clientX-b.left)*geom.w/b.width; s.a=Math.round(Math.max(-3.14,Math.min(3.14,xmin+(xx-geom.pad.l)/geom.pw*(xmax-xmin)))*100)/100;center.value=String(s.a);render()});for(const event of ['pointerup','pointercancel','lostpointercapture'])plot.addEventListener(event,()=>drag=null);
+new ResizeObserver(render).observe(plot);render();
+Mashhad.mount($('stage'),{reset},{mode:'interactive',labels:{reset:'Reset lab',fullscreen:'Fullscreen',exitFullscreen:'Exit fullscreen'}});
+// Self-check: independent known-value identities. No student data, no network.
+const checks = [[poly(0,1,0),0],[poly(2,1,0),2],[poly(1,3,0),5/6],[poly(Math.PI/2,2,Math.PI/2),1],[poly(Math.PI/2+.2,2,Math.PI/2),.98]];
+if(checks.some(([v,t])=>Math.abs(v-t)>1e-12))throw Error('Taylor calculation failed');
+})();
+</script></body></html>

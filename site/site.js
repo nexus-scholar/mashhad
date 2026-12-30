@@ -2,6 +2,8 @@ const $ = selector => document.querySelector(selector);
 const english = new URLSearchParams(location.search).get('lang') === 'en';
 const text = (ar, en) => english ? en : ar;
 if (english) {
+  $('#taylor').href = 'taylor-lab-en/';
+  $('#oscillations').href = 'oscillations/?lang=en';
   $('#portfolio').href = 'https://mouadh.info/';
   document.documentElement.lang = 'en';
   document.documentElement.dir = 'ltr';

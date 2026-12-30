@@ -106,3 +106,15 @@ footer .brand{font-size:26px}
 @media(prefers-reduced-motion:no-preference){
   .cards a,.btn{transition:transform .18s,border-color .18s}
 }
+
+.featured{margin:28px 0 52px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.lab-card{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 7px 20px #1c2e6a0d}
+.lab-preview{display:block;height:100%}
+.lab-card:hover{border-color:var(--blue)}
+.lab-preview .lab-art:not(.art svg){width:100%;height:auto;display:block;stroke-width:1;stroke:none;fill:none}
+.lab-copy{padding:22px 26px}
+.lab-tag{font-size:12px;font-weight:900;color:#225d80;letter-spacing:.03em}
+.lab-copy h3{font-size:clamp(23px,2.4vw,30px);margin:7px 0 8px}
+.lab-cta{display:inline-block;margin-top:15px;font-weight:900;color:var(--blue)}
+.starter-title{font-size:clamp(25px,2.5vw,35px)}
+@media(max-width:640px){.featured{grid-template-columns:1fr;gap:16px;margin-bottom:36px}.lab-copy{padding:17px 20px}}
