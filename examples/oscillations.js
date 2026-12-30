@@ -8,7 +8,7 @@ if(en){
  document.documentElement.lang='en';document.documentElement.dir='ltr';
  document.title='Oscillations Lab | Mashhad';
  document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset.en);
- $('language').textContent='العربية';$('language').lang='ar';$('language').href=location.pathname;
+ $('language').textContent='العربية';$('language').lang='ar';$('language').href=location.pathname;$('gallery').href='../?lang=en#examples';
  $('stage').setAttribute('aria-label','Oscillations lab');
  $('apparatus').setAttribute('aria-label','Mass, spring and damper on a horizontal track');
  $('graph').setAttribute('aria-label','Displacement over time');
@@ -67,15 +67,15 @@ function mount(useGuided){
  $('free').setAttribute('aria-pressed',String(!guided));$('guided').setAttribute('aria-pressed',String(guided));reset();
  const scene={duration:D,draw,reset,resize:drawGraph,beginInteraction(_checkpoint,done){completeInteraction=done;if(z===1)done();return()=>{completeInteraction=null;};}};
  const checkpoints=[
- {at:1.5,kind:'response',prompt:tr('عند وجود تخميد موجب، ماذا يحدث للطاقة الميكانيكية الكلية؟','With positive damping, what happens to the total mechanical energy?'),options:[tr('تزداد','It increases'),tr('تتناقص','It decreases'),tr('تبقى ثابتة','It stays constant')],expectedIndex:1,explain:tr('يبدّد التخميد الطاقة الميكانيكية؛ تتحول إلى طاقة داخلية في المحيط.','Damping dissipates mechanical energy into the surroundings.')},
+ {at:1.5,kind:'response',prompt:tr('قارن حالات التخميد. أي عبارة صحيحة عن الطاقة الميكانيكية الكلية؟','Compare damping regimes. Which statement about total mechanical energy is correct?'),options:[tr('تزداد مع التخميد','It increases with damping'),tr('تتناقص مع التخميد وتبقى ثابتة بدونه','It decreases with damping and stays constant without damping'),tr('تبقى ثابتة في كل الحالات','It stays constant in every regime')],expectedIndex:1,explain:tr('يبدّد التخميد الطاقة الميكانيكية؛ أما النظام المثالي دون تخميد فيحفظها.','Damping dissipates mechanical energy; an ideal undamped system conserves it.')},
  {at:4,kind:'interaction',prompt:tr('اختر التخميد الحرج (ζ = 1) ولاحظ الفرق مع المنحنى المتقطع.','Select critical damping (ζ = 1) and compare it with the dashed curve.')},
  {at:8,kind:'pause',prompt:tr('هل التخميد الأكبر يعني دائماً عودة أسرع إلى التوازن؟ جرّب تخميداً قوياً بعد انتهاء التجربة.','Does more damping always mean a faster return toward equilibrium? Try strong damping after the experiment.')}
  ];
  player=Mashhad.mount($('stage'),scene,{mode:'animation',labels,...(guided?{guided:{pacing:'selfPaced',checkpoints}}:{})});window.oscillatorPlayer=player;
 }
 $('free').onclick=()=>mount(false);$('guided').onclick=()=>mount(true);
-const presets=document.querySelector('.presets'), narrow=matchMedia('(max-width:780px)');
-function arrangePresets(){(narrow.matches?$('quickSlot'):$('presetsHome')).append(presets);}
+const presets=document.querySelector('.presets'), energyPanel=document.querySelector('.energy'), narrow=matchMedia('(max-width:780px)');
+function arrangePresets(){(narrow.matches?$('phoneReadouts'):$('presetsHome')).append(presets);(narrow.matches?$('phoneReadouts'):$('energyHome')).append(energyPanel);}
 narrow.addEventListener('change',arrangePresets);arrangePresets();
 new ResizeObserver(()=>drawGraph()).observe($('graph'));
 mount(false);

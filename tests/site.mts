@@ -15,6 +15,8 @@ try {
     assert.equal(await page.locator('#portfolio').getAttribute('href'), 'https://mouadh.info/ar/');
     assert.equal(await page.locator('#taylor').getAttribute('href'),'taylor-lab/');
     assert.equal(await page.locator('#oscillations').getAttribute('href'),'oscillations/');
+    assert.equal(await page.locator('#rc-circuit').getAttribute('href'),'rc-circuit/');
+    assert.equal(await page.locator('#monty-hall').getAttribute('href'),'monty-hall/');
     assert.equal(await page.locator('footer [hreflang="en"]').getAttribute('href'), 'https://mouadh.info/cv/');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     const links = await page.locator('a[href]').evaluateAll(nodes =>
@@ -30,6 +32,8 @@ try {
     assert.equal(await page.locator('#portfolio').getAttribute('href'), 'https://mouadh.info/');
     assert.equal(await page.locator('#taylor').getAttribute('href'),'taylor-lab-en/');
     assert.equal(await page.locator('#oscillations').getAttribute('href'),'oscillations/?lang=en');
+    assert.equal(await page.locator('#rc-circuit').getAttribute('href'),'rc-circuit/?lang=en');
+    assert.equal(await page.locator('#monty-hall').getAttribute('href'),'monty-hall/?lang=en');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     await page.locator('#language').click();
     await page.locator('html[lang="ar"][dir="rtl"]').waitFor();

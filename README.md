@@ -52,6 +52,9 @@ Open a featured learning experience directly in a browser:
 - [Taylor Lab](https://mashhad.mouadh.info/taylor-lab-en/) · [Arabic](https://mashhad.mouadh.info/taylor-lab/): a responsive, portable example of direct interaction. Change the Taylor order, expansion point and error probe. The published article version is embedded in [Beyond the video lecture](https://mouadh.info/blog/beyond-the-video-lecture/).
 - [Oscillations Lab](https://mashhad.mouadh.info/oscillations/?lang=en) · [Arabic](https://mashhad.mouadh.info/oscillations/): a mass–spring–damper simulation with animation playback, time seeking, fullscreen, parameter controls and optional guided checkpoints. It uses an ideal linear viscous-damping model, not measured experimental data.
 
+- [RC Circuit Lab](https://mashhad.mouadh.info/rc-circuit/?lang=en) · [Arabic](https://mashhad.mouadh.info/rc-circuit/): a switched ideal RC circuit with native playback, parameter experiments, synchronized current direction, stored charge, capacitor voltage and energy, and optional guided checkpoints. The charge-to-discharge transition uses a continuous capacitor voltage and reverses conventional current.
+- [Monty Hall Lab](https://mashhad.mouadh.info/monty-hall/?lang=en) · [Arabic](https://mashhad.mouadh.info/monty-hall/): stateful learner decisions act as native interaction checkpoints, followed by the host reveal, outcome, a response checkpoint and a reproducibly seeded, paired Monte Carlo comparison of staying versus switching. The exact probabilities depend on the stated host rule.
+
 The labs are also usable from the repository's examples directory without a network connection. They are richer authored examples, not additional default workspace template files.
 
 Try the smaller API-oriented starters:

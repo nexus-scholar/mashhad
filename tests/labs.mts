@@ -22,6 +22,11 @@ try {
      assert.ok(error<3e-8&&error>2e-8, 'Taylor high-order error');
      await page.locator(mobile?'#resetM':'[data-action="reset"]').click();
      assert.equal(Number(await input.inputValue()),1);
+     const anchor=page.locator(mobile?'#ma':'#center');
+     await anchor.focus();await anchor.press('ArrowRight');
+     assert.equal(Math.abs(Number(await anchor.inputValue())),.01);
+     assert.equal(Number(await page.locator(mobile?'#mav':'#center-v').textContent()),Number(await anchor.inputValue()));
+     await anchor.fill('0');
      if(width===390||width===1440)await page.screenshot({path:fileURLToPath(new URL('../build/lab-taylor-'+lang+'-'+width+'.png',import.meta.url)),fullPage:true});
     }else{
      const seek=page.locator('[data-action="seek"]');
@@ -44,7 +49,10 @@ try {
      await page.locator('[data-action="reset"]').click();
      if(width===390||width===1440)await page.screenshot({path:fileURLToPath(new URL('../build/lab-oscillations-'+lang+'-'+width+'.png',import.meta.url)),fullPage:true});
      await page.locator('#guided').click();
+     if(width<=780){assert.equal(await page.locator('#phoneReadouts .energy').count(),1);assert.equal(await page.locator('#phoneReadouts .presets').count(),1);}
+     await page.locator('[data-z="0"]').click();
      await seek.fill('1.5');
+     assert.equal(await page.locator('#lost').textContent(),'0.000 J');
      const panel=page.locator('[data-guided-panel]');
      await panel.waitFor();
      assert.equal(await panel.getAttribute('data-kind'),'response');

@@ -383,7 +383,7 @@ html[lang=ar] .stats output{font-size:15px}
 </div>
 <aside class="aside">
 <div class="panel side-panel"><div class="eyebrow">الحساب</div><h2>أين يتقارب المنحنيان؟</h2>
-<div class="group"><div class="labelrow"><label for="center">نقطة التوسّع a</label><output class="value" id="center-v" for="center">0</output></div><input id="center" aria-label="نقطة التوسّع" type="range" min="-3.14" max="3.14" step=".00001" value="0"><div class="presets"><button data-a="-1.5707963267948966" aria-pressed="false">&minus;&pi;/2</button><button data-a="0" aria-pressed="true">0</button><button data-a="1.5707963267948966" aria-pressed="false">&pi;/2</button></div></div>
+<div class="group"><div class="labelrow"><label for="center">نقطة التوسّع a</label><output class="value" id="center-v" for="center">0</output></div><input id="center" aria-label="نقطة التوسّع" type="range" min="-3.14" max="3.14" step=".01" value="0"><div class="presets"><button data-a="-1.5707963267948966" aria-pressed="false">&minus;&pi;/2</button><button data-a="0" aria-pressed="true">0</button><button data-a="1.5707963267948966" aria-pressed="false">&pi;/2</button></div></div>
 <div class="formula"><div class="eyebrow">كثيرة الحدود الحالية</div><output id="formula">P1(x) = x</output><div class="small" id="degree-note">الرتبة n matches derivatives up to n.</div></div>
 </div>
 <div class="panel side-panel"><div class="eyebrow">القياس</div><h2>قياس الفرق</h2>
@@ -1651,6 +1651,7 @@ const $=id=>document.getElementById(id), plot=$('plot'), degree=$('degree'), cen
 function coeff(k,a){let f=1;for(let i=2;i<=k;i++)f*=i;return [Math.sin(a),Math.cos(a),-Math.sin(a),-Math.cos(a)][k%4]/f}
 function poly(x,n,a){let y=0;for(let k=n;k>=0;k--)y=y*(x-a)+coeff(k,a);return y}
 const format=(x,digits=3)=>Math.abs(x)<.5*10**(-digits)?'0':Math.abs(x)>1e4?x.toExponential(2):Number(x.toFixed(digits)).toString();
+const centerLabel=()=>Math.abs(Math.abs(s.a)-Math.PI/2)<1e-12?(s.a<0?'−π/2':'π/2'):format(s.a,2);
 function formula(){
 const superscript=n=>String(n).split('').map(k=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(k)]).join('');
 if(Math.abs(s.a)<1e-10){
@@ -1658,7 +1659,7 @@ let terms=[];
 for(let k=1;k<=s.n;k+=2){let t=k===1?'x':'x'+superscript(k)+'/'+k+'!';terms.push((k%4===1?' + ':' − ')+t)}
 return 'P'+s.n+'(x) = '+(terms.join('').replace(/^ \+ /,'')||'0');
 }
-let out=[];for(let k=0;k<=s.n;k++){let c=coeff(k,s.a);if(Math.abs(c)<1e-15)continue;let mag=Math.abs(c),t=Math.abs(s.a)<1e-10?'x':'(x '+(s.a>=0?'−':'+')+' '+format(Math.abs(s.a),2)+')',v=k===0?'':t+(k>1?'^'+k:'');let num=Math.abs(mag-1)<1e-13&&k>0?'':mag<.001?mag.toExponential(2):format(mag,5);out.push((c<0?' − ':' + ')+num+v)}return 'P'+s.n+'(x) = '+(out.join('').replace(/^ \+ /,'')||'0')}
+let out=[];for(let k=0;k<=s.n;k++){let c=coeff(k,s.a);if(Math.abs(c)<1e-15)continue;let mag=Math.abs(c),t=Math.abs(s.a)<1e-10?'x':'(x '+(s.a>=0?'−':'+')+' '+(Math.abs(Math.abs(s.a)-Math.PI/2)<1e-12?'π/2':format(Math.abs(s.a),2))+')',v=k===0?'':t+(k>1?'^'+k:'');let num=Math.abs(mag-1)<1e-13&&k>0?'':mag<.001?mag.toExponential(2):format(mag,5);out.push((c<0?' − ':' + ')+num+v)}return 'P'+s.n+'(x) = '+(out.join('').replace(/^ \+ /,'')||'0')}
 let geom=null;
 function render(){
   const highest=Array.from({length:s.n+1},(_,k)=>k).filter(k=>Math.abs(coeff(k,s.a))>1e-14).pop();
@@ -1675,7 +1676,7 @@ function render(){
   if(matchMedia('(max-width:980px)').matches){
     for(const t of plot.querySelectorAll('text')) if(t.textContent.startsWith('a =')||t.textContent==='القياس x')t.remove();
   }
-  $('degree-v').value=s.n;$('center-v').value=format(s.a,2);$('probe-v').value=format(s.x,2);$('formula').value=formula();$('actual').value=format(yX);$('approxval').value=format(p);$('error').value=(Math.abs(yX-p)>0&&Math.abs(yX-p)<.0001?Math.abs(yX-p).toExponential(2):format(Math.abs(yX-p),4));$('insight').textContent='Sampled region with error ≤ 0.10: ['+format(lo,2)+', '+format(hi,2)+'].';
+  $('degree-v').value=s.n;$('center-v').value=centerLabel();center.setAttribute('aria-valuetext',centerLabel());$('probe-v').value=format(s.x,2);$('formula').value=formula();$('actual').value=format(yX);$('approxval').value=format(p);$('error').value=(Math.abs(yX-p)>0&&Math.abs(yX-p)<.0001?Math.abs(yX-p).toExponential(2):format(Math.abs(yX-p),4));$('insight').textContent='Sampled region with error ≤ 0.10: ['+format(lo,2)+', '+format(hi,2)+'].';
   for(const k of ['n','a','x']){
     const el=$('m'+k);
     el.value=s[k];
@@ -1698,7 +1699,7 @@ $('regionM').textContent=$('insight').textContent;
 $('comparisonM').textContent='عند '+ltr('x = '+format(s.x,2))+'، قيمة الجيب بالتقريب '+ltr(format(yX,7))+'، وقيمة كثيرة الحدود بالتقريب '+ltr(format(p,7))+'.';
 }
   document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.n)===s.n)));
-  document.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(Number(b.dataset.a)-s.a)<.006)));
+  document.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(Number(b.dataset.a)-s.a)<1e-10)));
 }
 function reset(){s.n=1;s.a=0;s.x=2;degree.value=1;center.value=0;probe.value=2;render()}
 $('resetM').onclick=reset;

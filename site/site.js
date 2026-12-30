@@ -4,6 +4,8 @@ const text = (ar, en) => english ? en : ar;
 if (english) {
   $('#taylor').href = 'taylor-lab-en/';
   $('#oscillations').href = 'oscillations/?lang=en';
+  $('#rc-circuit').href = 'rc-circuit/?lang=en';
+  $('#monty-hall').href = 'monty-hall/?lang=en';
   $('#portfolio').href = 'https://mouadh.info/';
   document.documentElement.lang = 'en';
   document.documentElement.dir = 'ltr';

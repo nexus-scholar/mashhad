@@ -13,7 +13,7 @@ for (const source of ['site', 'examples', 'template/mashhad/player']) {
 }
 
 // The original files remain usable offline. Resolve scripts from their original directory.
-for (const scene of ['animation', 'interactive', 'guided', 'navigation', 'step-sequence', 'taylor-lab', 'taylor-lab-en', 'oscillations']) {
+for (const scene of ['animation', 'interactive', 'guided', 'navigation', 'step-sequence', 'taylor-lab', 'taylor-lab-en', 'oscillations', 'rc-circuit', 'monty-hall']) {
   const directory = path.join(output, scene === 'navigation' ? 'demo' : scene);
   const html = await readFile(path.join(output, 'examples', scene + '.html'), 'utf8');
   await mkdir(directory, { recursive: true });

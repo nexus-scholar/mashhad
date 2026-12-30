@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ثلاثة أبواب وقرار واحد | مشهد</title><link rel="stylesheet" href="../template/mashhad/player/player.css"><link rel="stylesheet" href="../template/mashhad/player/guided.css"><link rel="stylesheet" href="./lab-common.css"></head>
+<body><main class="shell">
+<header class="top"><a id="gallery" href="../#examples" data-en="← Mashhad examples">العودة إلى أمثلة مشهد</a><a id="language" href="?lang=en" lang="en">English</a></header>
+<section class="intro"><div><span class="eyebrow" data-en="PROBABILITY / INTERACTIVE LAB 04">الاحتمالات / المختبر التفاعلي 04</span><h1 data-en="Three doors, one decision">ثلاثة أبواب وقرار واحد</h1><p data-en="One car, two goats. Choose a door; the host reveals a goat behind an unchosen door. Would you keep your choice or switch?">سيارة واحدة وماعزان. اختر بابًا، فيفتح المقدّم بابًا آخر خلفه ماعز. هل تتمسّك باختيارك أم تغيّره؟</p></div></section>
+<section id="stage"><div class="visual"><div class="headrow"><div><span class="eyebrow" data-en="THE MONTY HALL PROBLEM">مسألة مونتي هول</span><h2 id="stageTitle"></h2></div><span class="badge" id="stageBadge"></span></div>
+<div class="doors" id="doors">
+<button type="button" class="door" data-door="0"><span class="number">01</span><svg viewBox="0 0 120 160" aria-hidden="true"></svg><span class="role"></span></button>
+<button type="button" class="door" data-door="1"><span class="number">02</span><svg viewBox="0 0 120 160" aria-hidden="true"></svg><span class="role"></span></button>
+<button type="button" class="door" data-door="2"><span class="number">03</span><svg viewBox="0 0 120 160" aria-hidden="true"></svg><span class="role"></span></button>
+</div>
+<p id="hostNote" class="host-note" aria-live="polite"></p>
+<div id="choices" class="choices" hidden><button id="stay" data-en="Stay with my door">أتمسّك باختياري</button><button id="change" data-en="Switch to the other door">أغيّر الباب</button></div>
+<p id="decision" class="decision" role="status"></p>
+<button type="button" id="startRound" class="action" data-en="Start the round">ابدأ الجولة</button>
+<button type="button" id="nextRound" class="action" hidden data-en="Play a new round">جولة جديدة</button>
+</div><aside class="side">
+<span class="eyebrow" data-en="REPEATABLE EXPERIMENT">تجربة قابلة للتكرار</span><h2 data-en="One round proves nothing">جولة واحدة لا تثبت شيئًا</h2><p data-en="Repeat random rounds. Compare both strategies on exactly the same prize and first choice.">كرّر جولات عشوائية. قارن الاستراتيجيتين مع الموقع نفسه للجائزة والاختيار الأول في كل جولة.</p>
+<div class="statrow"><span class="stat-label" data-en="Stay wins">فوز عند التمسّك</span><output id="stayRate">—</output><div class="meter"><i id="stayBar"></i></div></div>
+<div class="statrow"><span class="stat-label" data-en="Switch wins">فوز عند التغيير</span><output id="switchRate">—</output><div class="meter switch"><i id="switchBar"></i></div></div>
+<p id="batchStatus" class="batch-status" aria-live="polite"></p>
+<div class="actions"><button id="run100" class="action" data-en="+ 100 rounds">+ 100 جولة</button><button id="run1000" class="action" data-en="+ 1,000 rounds">+ 1,000 جولة</button></div><button id="resetBatch" class="action" data-en="Reset experiment">إعادة التجربة</button>
+<p class="seed" id="seedNote"></p>
+<div class="callout"><strong data-en="The host's rule matters.">قاعدة المقدّم مهمة.</strong> <span data-en="He knows where the car is, always opens an unchosen goat door, and always offers a switch. If two goats are available, he chooses randomly between them.">يعرف مكان السيارة ويفتح دائمًا بابًا غير مختار خلفه ماعز، ثم يُتيح تغيير الاختيار. إذا أمكنه فتح بابين، يختار عشوائيًا بينهما.</span></div>
+</aside></section>
+<section class="explanation"><div><span class="eyebrow" data-en="WHY THE PROBABILITIES DIFFER">لماذا يختلف الاحتمالان؟</span><h2 data-en="The first door wins only when you were right initially.">التمسّك يفوز فقط إذا كان اختيارك الأول صحيحًا.</h2><p data-en="The first choice has probability 1/3 of being correct. In the other 2/3 of cases the prize is behind an unchosen door; the host must leave that winning door closed. Switching wins exactly in those cases.">احتمال صحة الاختيار الأول هو 1/3. وفي الحالتين الأخريين، باحتمال 2/3، تكون الجائزة خلف باب آخر. يضطر المقدّم إلى إبقاء ذلك الباب مغلقًا؛ لذا يفوز التغيير في هاتين الحالتين.</p></div><div><span class="eyebrow" data-en="WHAT THE SIMULATION MEASURES">ماذا تقيس المحاكاة؟</span><p data-en="Each simulated round evaluates both strategies under the stated host rule. The rates are Monte Carlo estimates, not proof. The exact probabilities are 1/3 and 2/3 under these assumptions. The repeatable random seed makes the demonstration reproducible.">تقيّم كل جولة الاستراتيجيتين وفق قاعدة المقدّم المذكورة. النسب تقديرات بطريقة مونت كارلو وليست برهانًا. الاحتمالان الدقيقان هما 1/3 و2/3 ضمن هذه الفرضيات. وتتيح البذرة العشوائية الثابتة إعادة التجربة.</p></div></section>
+<footer data-en="Built with Mashhad · Runs locally · No data collection">صُمّم باستعمال مشهد · يعمل محليًا · لا يجمع بيانات</footer></main>
+<script src="../template/mashhad/player/guided.js"></script><script src="../template/mashhad/player/guided-panel.js"></script><script src="../template/mashhad/player/player.js"></script><script src="./lab-common.js"></script><script src="./monty-hall.js"></script></body></html>

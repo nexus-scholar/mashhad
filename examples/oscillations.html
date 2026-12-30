@@ -10,7 +10,7 @@
 </head>
 <body>
 <main class="shell">
-<header class="top"><a href="../" data-en="← Mashhad examples">العودة إلى أمثلة مشهد</a><a id="language" href="?lang=en" lang="en">English</a></header>
+<header class="top"><a id="gallery" href="../#examples" data-en="← Mashhad examples">العودة إلى أمثلة مشهد</a><a id="language" href="?lang=en" lang="en">English</a></header>
 <section class="intro"><div><div class="eyebrow" data-en="PHYSICS / INTERACTIVE LAB 02">الفيزياء / المختبر التفاعلي 02</div><h1 data-en="When a spring stops oscillating">متى تتوقف الاهتزازات؟</h1><p data-en="Start with a spring and a mass. Predict what happens as damping increases, then test your idea.">كتلة مربوطة بنابض. توقّع كيف تتغيّر حركتها عند زيادة التخميد، ثم اختبر توقّعك.</p></div><div class="mode"><button id="free" aria-pressed="true" data-en="Free exploration">استكشاف حرّ</button><button id="guided" aria-pressed="false" data-en="Guided experiment">تجربة موجّهة</button></div></section>
 <section id="stage" aria-label="مختبر الاهتزازات">
 <div class="instrument">
@@ -30,7 +30,7 @@
 <text id="position-text" x="270" y="201" fill="#f5bb61" text-anchor="middle" font-size="13"></text></svg>
 <div id="quickSlot"></div><div class="chart-head"><h3 data-en="Displacement over time">تغير الموضع بدلالة الزمن</h3><div class="legend"><span class="solid" data-en="Selected system">النظام المختار</span><span class="dash" data-en="Without damping">دون تخميد</span></div></div>
 <svg id="graph" role="img" aria-label="منحنى الموضع بدلالة الزمن" dir="ltr"></svg>
-</div>
+<div id="phoneReadouts"></div></div>
 <aside class="settings">
 <span class="eyebrow" data-en="PARAMETERS">المقادير الفيزيائية</span><h2 data-en="Change the system">غيّر خصائص النظام</h2>
 <div class="parameter"><label for="massRange" data-en="Mass m">الكتلة m</label><output id="massValue" for="massRange" dir="ltr"></output><input id="massRange" type="range" min=".5" max="2.5" step=".1" value="1" dir="ltr"></div>
@@ -38,7 +38,7 @@
 <div class="parameter"><label for="dampingRange" data-en="Damping ratio ζ">نسبة التخميد ζ</label><output id="dampingValue" for="dampingRange" dir="ltr"></output><input id="dampingRange" type="range" min="0" max="2" step=".05" value=".25" dir="ltr"></div>
 <div id="presetsHome"><div class="presets" aria-label="Damping regimes"><button data-z="0" data-en="None">دون تخميد</button><button data-z=".25" data-en="Light">ضعيف</button><button data-z="1" data-en="Critical">حرج</button><button data-z="1.5" data-en="Strong">قوي</button></div></div>
 <div class="readouts"><div><span data-en="Natural period T₀">الدور الذاتي T₀</span><output id="period" dir="ltr"></output></div><div><span data-en="Damping coefficient b">معامل التخميد b</span><output id="coefficient" dir="ltr"></output></div></div>
-<div class="energy"><h3 data-en="Where does the energy go?">أين تذهب الطاقة؟</h3><div class="energybar" role="img" id="energybar"><i id="elasticBar"></i><i id="kineticBar"></i><i id="lostBar"></i></div><div class="energylabels"><span><i class="e"></i><span data-en="Elastic">كامنة مرونية</span><output id="elastic"></output></span><span><i class="k"></i><span data-en="Kinetic">حركية</span><output id="kinetic"></output></span><span><i class="l"></i><span data-en="Dissipated">مبدّدة</span><output id="lost"></output></span></div><p id="total" dir="ltr"></p></div>
+<div id="energyHome"><div class="energy"><h3 data-en="Where does the energy go?">أين تذهب الطاقة؟</h3><div class="energybar" role="img" id="energybar"><i id="elasticBar"></i><i id="kineticBar"></i><i id="lostBar"></i></div><div class="energylabels"><span><i class="e"></i><span data-en="Elastic">كامنة مرونية</span><output id="elastic"></output></span><span><i class="k"></i><span data-en="Kinetic">حركية</span><output id="kinetic"></output></span><span><i class="l"></i><span data-en="Dissipated">مبدّدة</span><output id="lost"></output></span></div><p id="total" dir="ltr"></p></div></div>
 </aside></div>
 </section>
 <section class="explanation"><div><span class="eyebrow" data-en="TRY THIS">جرّب بنفسك</span><h2 data-en="Can you return to equilibrium without crossing it?">هل تعود الكتلة إلى التوازن دون تجاوزه؟</h2><p data-en="Compare no damping, light damping and critical damping. Keep mass and stiffness fixed. Use the timeline to inspect the same instant in each case.">قارن بين حالات انعدام التخميد والتخميد الضعيف والحرج. ثبّت الكتلة وثابت المرونة واستعمل شريط الزمن لمقارنة الحالات عند اللحظة نفسها.</p></div><div><span class="eyebrow" data-en="MODEL ASSUMPTIONS">فرضيات النموذج</span><p dir="ltr" class="equation">m x″ + b x′ + kx = 0<br>ω₀ = √(k/m), ζ = b/(2√(km))<br>x(0) = 0.20 m, v(0) = 0</p><p data-en="An ideal linear spring with viscous damping and no external driving force. The dashed curve is a counterfactual undamped system with the same m and k, not a measured trace.">نابض مثالي وتخميد لزج دون قوة خارجية محرّكة. يمثّل المنحنى المتقطّع نظاماً غير مخمّد بنفس الكتلة وثابت المرونة، وليس قياسات تجريبية.</p></div></section>
